@@ -1,0 +1,51 @@
+
+# ===== Python 缓存文件 =====
+__pycache__/
+*.py[cod]
+*.so
+
+# ===== macOS 系统文件 =====
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+
+# ===== Jupyter / 编辑器缓存 =====
+.ipynb_checkpoints/
+.vscode/
+*.log
+*.tmp
+*.swp
+
+# ===== 大文件（不建议上传 GitHub）=====
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.flv
+*.mp3
+*.wav
+*.aac
+*.psd
+*.tiff
+*.bmp
+*.xcf
+*.zip
+*.tar.gz
+*.rar
+*.7z
+*.ckpt
+*.pth
+*.pt
+*.h5
+*.npz
+*.blend
+*.unitypackage
+
+# ===== 特定素材路径（可自定义）=====
+datasets/*
+downloads/*
+assets/raw/*
+
+# ===== End of GitIgnore Brigade =====
+

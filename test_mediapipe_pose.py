@@ -1,8 +1,13 @@
 import cv2
 import mediapipe as mp
 
-mp_pose = mp.solutions.pose
-pose = mp_pose.Pose()
+mp_hands = mp.solutions.hands
+hands = mp_hands.Hands(
+    static_image_mode=False,       # 视频流模式
+    max_num_hands=2,               # 最多识别两只手
+    min_detection_confidence=0.9,  # 检测可信度阈值
+    min_tracking_confidence=0.8,    # 跟踪可信度阈值
+)
 mp_drawing = mp.solutions.drawing_utils
 
 cap = cv2.VideoCapture(0)
@@ -14,18 +19,18 @@ while cap.isOpened():
         break
 
     image = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-    results = pose.process(image)
+    results = hands.process(image)
     image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
 
-    if results.pose_landmarks:
-        mp_drawing.draw_landmarks(
-            image, results.pose_landmarks, mp_pose.POSE_CONNECTIONS
-        )
+    if results.multi_hand_landmarks:
+        for hand_landmarks in results.multi_hand_landmarks:
+            mp_drawing.draw_landmarks(
+                image, hand_landmarks, mp_hands.HAND_CONNECTIONS
+            )
 
-    cv2.imshow("MediaPipe Pose Demo", image)
-    if cv2.waitKey(5) & 0xFF == 27:
+    cv2.imshow("MediaPipe Hands Demo", image)
+    if cv2.waitKey(5) & 0xFF == 27:  # 按 ESC 退出
         break
 
 cap.release()
 cv2.destroyAllWindows()
-
