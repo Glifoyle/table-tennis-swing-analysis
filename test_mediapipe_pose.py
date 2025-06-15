@@ -5,8 +5,8 @@ mp_hands = mp.solutions.hands
 hands = mp_hands.Hands(
     static_image_mode=False,       # 视频流模式
     max_num_hands=2,               # 最多识别两只手
-    min_detection_confidence=0.9,  # 检测可信度阈值
-    min_tracking_confidence=0.8,    # 跟踪可信度阈值
+    min_detection_confidence=0.5,  # 检测可信度阈值
+    min_tracking_confidence=0.5,    # 跟踪可信度阈值
 )
 mp_drawing = mp.solutions.drawing_utils
 
