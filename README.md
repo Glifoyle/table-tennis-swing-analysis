@@ -10,5 +10,5 @@
 ## 运行方式
 
 ```bash
-python test_mediapipe_pose.py
+python madiapipe_main.py
 

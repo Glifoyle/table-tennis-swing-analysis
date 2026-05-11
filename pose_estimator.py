@@ -1,44 +1,56 @@
 # pose_estimator.py
-
 """
-pose_estimator.py
-
-这个模块封装了对 MediaPipe Pose 的调用，提供了一个类 PoseEstimator,
-用于在视频帧中执行姿态估计（人体关键点提取）并进行绘图。
-
-主要功能：
-- 使用 MediaPipe Pose 模型从图像中估计人体 33 个关键点。
-- 将结果绘制在图像上供可视化使用。
-- 可用于动作分析、重心计算、姿态追踪等下游任务。
-
-类：
-- PoseEstimator:包含姿态估计与绘图功能。
-
-依赖：
-- mediapipe
-- OpenCV (cv2)
+封装 MediaPipe Pose，负责：
+- 初始化 Pose 模型
+- 对 BGR 图像做姿态估计
+- 在图像上绘制骨架
 """
 
 import mediapipe as mp
 import cv2
 
+
 class PoseEstimator:
     def __init__(self):
         self.mp_pose = mp.solutions.pose
+        self.mp_drawing = mp.solutions.drawing_utils
+
+        # 如果你的 mediapipe 版本 drawing_styles 不兼容，也可以不用它
+        # self.mp_drawing_styles = mp.solutions.drawing_styles
+
+        # 用稍微高精度一点的配置
         self.pose = self.mp_pose.Pose(
-            static_image_mode=False, # 一定要 False，连续视频才会追踪
-            model_complexity=1,
-            smooth_landmarks=True, # ✅ 打开关键点时间平滑
+            static_image_mode=False,      # 视频流一定要 False
+            model_complexity=2,           # 2 比 0 / 1 更准一些
+            smooth_landmarks=True,        # 平滑关键点
             enable_segmentation=False,
-            min_detection_confidence=0.6,  # 可以不用开到 0.9，这样失败帧少一点
-            min_tracking_confidence=0.5,
+            min_detection_confidence=0.8, #
+            min_tracking_confidence=0.8, #
         )
 
     def estimate(self, image_bgr):
+        """
+        对整帧 BGR 图像做姿态估计，返回 MediaPipe 的 result 对象
+        """
         image_rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
-        return self.pose.process(image_rgb)
+        result = self.pose.process(image_rgb)
+        return result
 
     def draw(self, image_bgr, result_pose):
-        mp.solutions.drawing_utils.draw_landmarks(
-            image_bgr, result_pose.pose_landmarks, self.mp_pose.POSE_CONNECTIONS
+        """
+        在给定图像上绘制骨架（直接改原图）
+        """
+        if not result_pose or not result_pose.pose_landmarks:
+            return
+
+        # 为了兼容不同版本的 mediapipe，这里直接用 DrawingSpec
+        landmark_spec = self.mp_drawing.DrawingSpec(thickness=2, circle_radius=2)
+        connection_spec = self.mp_drawing.DrawingSpec(thickness=2)
+
+        self.mp_drawing.draw_landmarks(
+            image_bgr,
+            result_pose.pose_landmarks,
+            self.mp_pose.POSE_CONNECTIONS,
+            landmark_drawing_spec=landmark_spec,
+            connection_drawing_spec=connection_spec,
         )
