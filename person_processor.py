@@ -1,9 +1,117 @@
-# person_processor.py
 import cv2
+import math
+
 from motion import get_center_of_mass, is_valid_jump
 
 
-def _extract_arm_points(landmarks, img_w, img_h, PoseLandmarkEnum, arm_side="right", visibility_thresh=0.5):
+ROI_EXPAND_RATIO = 0.18
+ARM_VISIBILITY_THRESH = 0.55
+
+
+def _get_target_box(results, target_id):
+    """
+    找到 ByteTrack 锁定的目标人物框。
+    """
+    if target_id is None or results.boxes is None or results.boxes.id is None:
+        return None
+
+    ids = results.boxes.id.int().tolist()
+    boxes = results.boxes.xyxy.cpu().numpy()
+
+    for box, pid in zip(boxes, ids):
+        if pid == target_id:
+            return box.astype(int)
+    return None
+
+
+def _expanded_crop(frame, box, expand_ratio=ROI_EXPAND_RATIO):
+    """
+    在 YOLO 框外扩一点再裁剪，避免手腕/球拍挥出检测框时被切掉。
+    """
+    frame_h, frame_w = frame.shape[:2]
+    x1, y1, x2, y2 = box
+    box_w = max(1, x2 - x1)
+    box_h = max(1, y2 - y1)
+    pad_x = int(box_w * expand_ratio)
+    pad_y = int(box_h * expand_ratio)
+
+    x1 = max(0, x1 - pad_x)
+    y1 = max(0, y1 - pad_y)
+    x2 = min(frame_w, x2 + pad_x)
+    y2 = min(frame_h, y2 + pad_y)
+
+    if x2 <= x1 or y2 <= y1:
+        return None, None
+    return frame[y1:y2, x1:x2], (x1, y1, x2, y2)
+
+
+def _landmark_to_pixel(landmarks, landmark_enum, img_w, img_h, offset, visibility_thresh):
+    lm = landmarks[landmark_enum.value]
+    if lm.visibility is not None and lm.visibility < visibility_thresh:
+        return None
+
+    x = int(lm.x * img_w)
+    y = int(lm.y * img_h)
+    if x < 0 or x >= img_w or y < 0 or y >= img_h:
+        return None
+
+    ox, oy = offset
+    return (x + ox, y + oy)
+
+
+def _distance(a, b):
+    if a is None or b is None:
+        return None
+    return math.hypot(a[0] - b[0], a[1] - b[1])
+
+
+def _estimate_body_scale(landmarks, img_w, img_h, PoseLandmarkEnum, offset):
+    """
+    用肩宽/躯干长度估计当前画面里人的尺度，用来设置自适应跳变阈值。
+    """
+    left_shoulder = _landmark_to_pixel(
+        landmarks, PoseLandmarkEnum.LEFT_SHOULDER, img_w, img_h, offset, 0.45
+    )
+    right_shoulder = _landmark_to_pixel(
+        landmarks, PoseLandmarkEnum.RIGHT_SHOULDER, img_w, img_h, offset, 0.45
+    )
+    left_hip = _landmark_to_pixel(
+        landmarks, PoseLandmarkEnum.LEFT_HIP, img_w, img_h, offset, 0.45
+    )
+    right_hip = _landmark_to_pixel(
+        landmarks, PoseLandmarkEnum.RIGHT_HIP, img_w, img_h, offset, 0.45
+    )
+
+    scales = []
+    shoulder_width = _distance(left_shoulder, right_shoulder)
+    if shoulder_width:
+        scales.append(shoulder_width)
+
+    if left_shoulder and right_shoulder and left_hip and right_hip:
+        shoulder_mid = (
+            (left_shoulder[0] + right_shoulder[0]) // 2,
+            (left_shoulder[1] + right_shoulder[1]) // 2,
+        )
+        hip_mid = (
+            (left_hip[0] + right_hip[0]) // 2,
+            (left_hip[1] + right_hip[1]) // 2,
+        )
+        torso_len = _distance(shoulder_mid, hip_mid)
+        if torso_len:
+            scales.append(torso_len)
+
+    return max(scales) if scales else max(img_w, img_h) * 0.18
+
+
+def _extract_arm_points(
+    landmarks,
+    img_w,
+    img_h,
+    PoseLandmarkEnum,
+    offset=(0, 0),
+    arm_side="right",
+    visibility_thresh=ARM_VISIBILITY_THRESH,
+):
     """
     把指定侧（left/right）手臂的肩/肘/腕像素坐标取出来，不可用的点返回 None
     """
@@ -23,18 +131,14 @@ def _extract_arm_points(landmarks, img_w, img_h, PoseLandmarkEnum, arm_side="rig
 
     points = {}
     for name, lm_enum in target_points:
-        lm = landmarks[lm_enum.value]
-        # 可见度不足就放弃这个点
-        if lm.visibility is not None and lm.visibility < visibility_thresh:
-            points[name] = None
-            continue
-
-        x = int(lm.x * img_w)
-        y = int(lm.y * img_h)
-        if x < 0 or x >= img_w or y < 0 or y >= img_h:
-            points[name] = None
-        else:
-            points[name] = (x, y)
+        points[name] = _landmark_to_pixel(
+            landmarks,
+            lm_enum,
+            img_w,
+            img_h,
+            offset,
+            visibility_thresh,
+        )
 
     # 如果三个点都不可用，就返回 None
     if not any(points.values()):
@@ -42,7 +146,45 @@ def _extract_arm_points(landmarks, img_w, img_h, PoseLandmarkEnum, arm_side="rig
     return points
 
 
-def _smooth_arm_points(prev_points, new_points, alpha=0.5):
+def _reject_unphysical_arm_points(prev_points, new_points, body_scale):
+    """
+    过滤几毫秒内不可能完成的跳变，尤其是高速挥拍时常见的手腕飞点。
+    """
+    if prev_points is None:
+        return new_points
+
+    max_jumps = {
+        "shoulder": max(35, body_scale * 0.45),
+        "elbow": max(50, body_scale * 0.9),
+        "wrist": max(70, body_scale * 1.35),
+    }
+
+    filtered = {}
+    for key, curr in new_points.items():
+        prev = prev_points.get(key)
+        dist = _distance(prev, curr)
+        if curr is not None and dist is not None and dist > max_jumps[key]:
+            filtered[key] = None
+        else:
+            filtered[key] = curr
+
+    shoulder = filtered.get("shoulder") or prev_points.get("shoulder")
+    elbow = filtered.get("elbow") or prev_points.get("elbow")
+    wrist = filtered.get("wrist") or prev_points.get("wrist")
+
+    upper_arm = _distance(shoulder, elbow)
+    forearm = _distance(elbow, wrist)
+    max_limb_len = max(80, body_scale * 1.65)
+
+    if upper_arm is not None and upper_arm > max_limb_len:
+        filtered["elbow"] = None
+    if forearm is not None and forearm > max_limb_len:
+        filtered["wrist"] = None
+
+    return filtered
+
+
+def _smooth_arm_points(prev_points, new_points, alpha=0.45):
     """
     对手臂三个关键点做平滑；缺失点会沿用上一帧
     """
@@ -89,38 +231,59 @@ def _draw_arm(frame, arm_points, color=(0, 165, 255)):
 def process_target_person(frame, results, TARGET_ID, pose_estimator, trajectory, arm_history=None, arm_side="right"):
     """
     对当前帧中的目标人物进行处理：
-    - 在整帧上做 Mediapipe Pose
+    - 只裁剪 YOLO/ByteTrack 锁定的目标人物 ROI 做 Mediapipe Pose
     - 绘制骨架
     - 计算并更新重心轨迹
-    - 选出 TARGET_ID 对应的 YOLO 框，仅用于显示绿色框
+    - 对手臂关键点做可见度、跳变和肢段长度过滤
     """
 
-    # 1. 先对整帧做姿态估计（不再裁剪 ROI）
-    pose_result = pose_estimator.estimate(frame)
+    target_box = _get_target_box(results, TARGET_ID)
+    if target_box is None:
+        return
+
+    crop, crop_box = _expanded_crop(frame, target_box)
+    if crop is None or crop_box is None or crop.size == 0:
+        return
+
+    x1, y1, x2, y2 = crop_box
+
+    # 1. 只对目标人物 ROI 做姿态估计，减少背景/其他人干扰
+    pose_result = pose_estimator.estimate(crop)
 
     if not pose_result.pose_landmarks:
         # 这一帧没识别到骨架，直接返回
+        cv2.rectangle(frame, (x1, y1), (x2, y2), (80, 80, 80), 2)
         return
 
-    # 2. 在整帧上画骨架
-    pose_estimator.draw(frame, pose_result)
+    # 2. 在 ROI 上画骨架，再合回原图
+    pose_estimator.draw(crop, pose_result)
+    frame[y1:y2, x1:x2] = crop
 
-    h, w, _ = frame.shape
+    h, w = crop.shape[:2]
+    offset = (x1, y1)
+    body_scale = _estimate_body_scale(
+        pose_result.pose_landmarks.landmark,
+        w,
+        h,
+        pose_estimator.mp_pose.PoseLandmark,
+        offset,
+    )
 
-    # 3. 计算躯干重心（像素坐标）
-    center_raw = get_center_of_mass(
+    # 3. 计算 ROI 内躯干重心，再转回整帧坐标
+    center_roi = get_center_of_mass(
         pose_result.pose_landmarks.landmark,
         w,
         h,
         pose_estimator.mp_pose.PoseLandmark,
     )
 
-    if center_raw is None:
-        return
+    center_raw = None
+    if center_roi is not None:
+        center_raw = (center_roi[0] + x1, center_roi[1] + y1)
 
     # 4. 对重心做一点平滑（减少抖动）
     prev_center = trajectory[-1] if trajectory else None
-    if prev_center is not None:
+    if center_raw is not None and prev_center is not None:
         alpha = 0.4  # 0~1，越大越跟随当前帧，越小越平滑
         cx = int(prev_center[0] * (1 - alpha) + center_raw[0] * alpha)
         cy = int(prev_center[1] * (1 - alpha) + center_raw[1] * alpha)
@@ -129,7 +292,7 @@ def process_target_person(frame, results, TARGET_ID, pose_estimator, trajectory,
         center = center_raw
 
     # 5. 过滤异常跳变
-    if is_valid_jump(prev_center, center):
+    if center is not None and is_valid_jump(prev_center, center, max_jump=max(120, body_scale * 1.15)):
         trajectory.append(center)
         cv2.circle(frame, center, 6, (0, 0, 255), -1)
         cv2.putText(
@@ -141,8 +304,8 @@ def process_target_person(frame, results, TARGET_ID, pose_estimator, trajectory,
             (0, 0, 255),
             1,
         )
-    else:
-        print(f"⚠️ 重心跳跃异常，跳过点：{center}")
+    elif center is not None:
+        print(f"重心跳跃异常，跳过点：{center}")
 
     # 6. 手臂三个关键点（肩/肘/腕）追踪与绘制
     if arm_history is not None:
@@ -151,21 +314,17 @@ def process_target_person(frame, results, TARGET_ID, pose_estimator, trajectory,
             w,
             h,
             pose_estimator.mp_pose.PoseLandmark,
+            offset=offset,
             arm_side=arm_side,
         )
         if arm_points:
             prev_arm = arm_history[-1] if arm_history else None
+            arm_points = _reject_unphysical_arm_points(prev_arm, arm_points, body_scale)
             arm_points = _smooth_arm_points(prev_arm, arm_points)
             arm_history.append(arm_points)
             _draw_arm(frame, arm_points)
 
-    # 7. 用 YOLO 的框只负责画绿色矩形（方便确认跟踪到的是谁）
-    if results.boxes is not None and results.boxes.id is not None and TARGET_ID is not None:
-        ids = results.boxes.id.int().tolist()
-        boxes = results.boxes.xyxy.cpu().numpy()
-
-        for box, pid in zip(boxes, ids):
-            if pid == TARGET_ID:
-                x1, y1, x2, y2 = box.astype(int)
-                cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
-                break
+    # 7. 绿色框是原始 YOLO 人框，灰蓝框是给 MediaPipe 的扩展 ROI
+    bx1, by1, bx2, by2 = target_box
+    cv2.rectangle(frame, (x1, y1), (x2, y2), (160, 120, 80), 1)
+    cv2.rectangle(frame, (bx1, by1), (bx2, by2), (0, 255, 0), 2)
