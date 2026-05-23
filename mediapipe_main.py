@@ -1,5 +1,5 @@
-import sys
 from pathlib import Path
+import argparse
 
 import cv2
 import time
@@ -9,6 +9,7 @@ import csv
 
 
 VIDEO_DIRS = ("video_samples",)
+DEFAULT_OUTPUT_DIR = "analysis_outputs"
 
 
 def resolve_video_path(video_arg: str) -> str:
@@ -29,6 +30,15 @@ def resolve_video_path(video_arg: str) -> str:
 
     checked_dirs = ", ".join(["当前目录", *VIDEO_DIRS])
     raise FileNotFoundError(f"Cannot find video '{video_arg}' in {checked_dirs}")
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Track pose landmarks in a table tennis video.")
+    parser.add_argument("video", nargs="?", default="IMG_0328.mp4", help="Video filename or path.")
+    parser.add_argument("--no-display", action="store_true", help="Run analysis without opening a preview window.")
+    parser.add_argument("--max-frames", type=int, default=None, help="Stop after this many frames.")
+    parser.add_argument("--output-dir", default=DEFAULT_OUTPUT_DIR, help="Directory for CSV outputs.")
+    return parser.parse_args()
 
 @dataclass
 class TraceEvent:
@@ -86,8 +96,10 @@ def main():
 
     from pose_estimator import PoseEstimator
     from target_selector import select_stable_target_fast
-    from person_processor import process_target_person
+    from person_processor import KEYPOINT_CSV_FIELDS, make_empty_keypoint_row, process_target_person
     from motion import draw_trajectory
+
+    args = parse_args()
 
     # 初始化
     model = YOLO("yolov8n.pt")
@@ -103,7 +115,7 @@ def main():
     #   python mediapipe_main.py serve.mp4
     # 会变成 ["mediapipe_main.py", "serve.mp4"]，所以 sys.argv[1] 就是视频路径。
     # 如果命令后面没写视频路径，就默认读取 IMG_0328.mp4。
-    video_path = resolve_video_path(sys.argv[1] if len(sys.argv) > 1 else "IMG_0328.mp4")
+    video_path = resolve_video_path(args.video)
     cap = cv2.VideoCapture(video_path)
 
     # 手机竖拍视频通常是横向像素 + 旋转标签；让 OpenCV 按标签自动转正。
@@ -121,6 +133,10 @@ def main():
     print("Video FPS:", fps, " -> waitKey delay:", delay, "ms")
     print("OpenCV orientation meta:", orientation)
 
+    output_dir = Path(args.output_dir)
+    output_dir.mkdir(exist_ok=True)
+    raw_keypoints_path = output_dir / "raw_keypoints.csv"
+
     # 轨迹 & 跟踪相关变量
     trajectory = []
     arm_history = []  # 记录手臂关键点历史（肩/肘/腕）
@@ -133,69 +149,91 @@ def main():
 
     frame_idx = 0
 
-    while cap.isOpened():
-        ret, frame = cap.read()
-        if not ret:
-            break
+    with open(raw_keypoints_path, "w", newline="", encoding="utf-8") as keypoint_file:
+        keypoint_writer = csv.DictWriter(keypoint_file, fieldnames=KEYPOINT_CSV_FIELDS)
+        keypoint_writer.writeheader()
 
-        frame_idx += 1  # 每读一帧就 +1
-
-        # 1) YOLO + ByteTrack
-        with tracer.time_block(frame_idx, "yolo_track"):
-            results = model.track(frame, persist=True, tracker="bytetrack.yaml")[0]
-
-        # 如果这一帧没检测到人：可选择跳过后续步骤
-        if results.boxes is None or results.boxes.id is None:
-            tracer.mark(frame_idx, "no_person")
-            cv2.imshow("Pose Tracking", frame)
-            if cv2.waitKey(delay) & 0xFF == 27:
+        while cap.isOpened():
+            ret, frame = cap.read()
+            if not ret:
                 break
-            continue
 
-        ids = results.boxes.id.int().tolist()
+            frame_idx += 1  # 每读一帧就 +1
+            if args.max_frames is not None and frame_idx > args.max_frames:
+                break
 
-        # 2) 目标丢失就重置
-        if target_id is not None and target_id not in ids:
-            target_id = None
-            candidate_counter.clear()
+            # 1) YOLO + ByteTrack
+            with tracer.time_block(frame_idx, "yolo_track"):
+                results = model.track(frame, persist=True, tracker="bytetrack.yaml")[0]
 
-        # 3) 选目标
-        with tracer.time_block(frame_idx, "select_target"):
-            target_id = select_stable_target_fast(
-                results,
-                frame,
-                pose_estimator,
-                candidate_counter,
-                target_id,
-                stable_threshold,
-            )
+            # 如果这一帧没检测到人：可选择跳过后续步骤
+            if results.boxes is None or results.boxes.id is None:
+                tracer.mark(frame_idx, "no_person")
+                keypoint_writer.writerow(
+                    make_empty_keypoint_row(video_path=video_path, frame_idx=frame_idx)
+                )
+                if not args.no_display:
+                    cv2.imshow("Pose Tracking", frame)
+                    if cv2.waitKey(delay) & 0xFF == 27:
+                        break
+                continue
 
-        # 4) 姿态与轨迹更新
-        with tracer.time_block(frame_idx, "pose_process", extra=f"TARGET={target_id}"):
-            process_target_person(
-                frame,
-                results,
-                target_id,
-                pose_estimator,
-                trajectory,
-                arm_history,
-                arm_side,
-            )
+            ids = results.boxes.id.int().tolist()
 
-        # 5) 绘制
-        with tracer.time_block(frame_idx, "draw"):
-            draw_trajectory(frame, trajectory)
+            # 2) 目标丢失就重置
+            if target_id is not None and target_id not in ids:
+                target_id = None
+                candidate_counter.clear()
 
-        # 6) 显示
-        cv2.imshow("Pose Tracking", frame)
-        if cv2.waitKey(delay) & 0xFF == 27:
-            break
+            # 3) 选目标
+            with tracer.time_block(frame_idx, "select_target"):
+                target_id = select_stable_target_fast(
+                    results,
+                    frame,
+                    pose_estimator,
+                    candidate_counter,
+                    target_id,
+                    stable_threshold,
+                )
+
+            # 4) 姿态与轨迹更新
+            with tracer.time_block(frame_idx, "pose_process", extra=f"TARGET={target_id}"):
+                keypoint_row = process_target_person(
+                    frame,
+                    results,
+                    target_id,
+                    pose_estimator,
+                    trajectory,
+                    arm_history,
+                    arm_side,
+                    video_path=video_path,
+                    frame_idx=frame_idx,
+                )
+            if keypoint_row is None:
+                keypoint_row = make_empty_keypoint_row(
+                    video_path=video_path,
+                    frame_idx=frame_idx,
+                    target_id=target_id,
+                    target_locked=target_id is not None,
+                )
+            keypoint_writer.writerow(keypoint_row)
+
+            # 5) 绘制
+            with tracer.time_block(frame_idx, "draw"):
+                draw_trajectory(frame, trajectory)
+
+            # 6) 显示
+            if not args.no_display:
+                cv2.imshow("Pose Tracking", frame)
+                if cv2.waitKey(delay) & 0xFF == 27:
+                    break
 
     cap.release()
     cv2.destroyAllWindows()
 
-    tracer.dump_csv("trace_events.csv")
+    tracer.dump_csv(output_dir / "trace_events.csv")
     tracer.summary()
+    print("Raw keypoints CSV:", raw_keypoints_path)
 
 
 if __name__ == "__main__":

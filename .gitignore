@@ -50,5 +50,7 @@ downloads/*
 assets/raw/*
 video_samples/*
 !video_samples/.gitkeep
+analysis_outputs/*
+!analysis_outputs/.gitkeep
 
 # ===== End of GitIgnore Brigade =====

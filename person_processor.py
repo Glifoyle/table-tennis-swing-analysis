@@ -6,6 +6,55 @@ from motion import get_center_of_mass, is_valid_jump
 
 ROI_EXPAND_RATIO = 0.18
 ARM_VISIBILITY_THRESH = 0.55
+KEYPOINT_VISIBILITY_THRESH = 0.5
+
+TRACKED_LANDMARKS = {
+    "right_wrist": "RIGHT_WRIST",
+    "right_elbow": "RIGHT_ELBOW",
+    "right_shoulder": "RIGHT_SHOULDER",
+    "left_shoulder": "LEFT_SHOULDER",
+    "right_hip": "RIGHT_HIP",
+    "left_hip": "LEFT_HIP",
+    "right_knee": "RIGHT_KNEE",
+    "left_knee": "LEFT_KNEE",
+}
+
+KEYPOINT_CSV_FIELDS = [
+    "video",
+    "frame_idx",
+    "target_id",
+    "target_locked",
+    "pose_valid",
+]
+for _name in TRACKED_LANDMARKS:
+    KEYPOINT_CSV_FIELDS.extend(
+        [
+            f"{_name}_x",
+            f"{_name}_y",
+            f"{_name}_visibility",
+            f"{_name}_valid",
+        ]
+    )
+KEYPOINT_CSV_FIELDS.extend(["center_x", "center_y", "center_valid"])
+
+
+def make_empty_keypoint_row(video_path="", frame_idx=None, target_id=None, target_locked=False, pose_valid=False):
+    row = {
+        "video": video_path,
+        "frame_idx": "" if frame_idx is None else frame_idx,
+        "target_id": "" if target_id is None else target_id,
+        "target_locked": int(bool(target_locked)),
+        "pose_valid": int(bool(pose_valid)),
+        "center_x": "nan",
+        "center_y": "nan",
+        "center_valid": 0,
+    }
+    for name in TRACKED_LANDMARKS:
+        row[f"{name}_x"] = "nan"
+        row[f"{name}_y"] = "nan"
+        row[f"{name}_visibility"] = "nan"
+        row[f"{name}_valid"] = 0
+    return row
 
 
 def _get_target_box(results, target_id):
@@ -57,6 +106,57 @@ def _landmark_to_pixel(landmarks, landmark_enum, img_w, img_h, offset, visibilit
 
     ox, oy = offset
     return (x + ox, y + oy)
+
+
+def _landmark_to_record(landmarks, landmark_enum, img_w, img_h, offset, visibility_thresh):
+    lm = landmarks[landmark_enum.value]
+    visibility = lm.visibility if lm.visibility is not None else 1.0
+    x = lm.x * img_w
+    y = lm.y * img_h
+    valid = (
+        visibility >= visibility_thresh
+        and x >= 0
+        and x < img_w
+        and y >= 0
+        and y < img_h
+    )
+
+    if not valid:
+        return {
+            "x": "nan",
+            "y": "nan",
+            "visibility": visibility,
+            "valid": 0,
+        }
+
+    ox, oy = offset
+    return {
+        "x": x + ox,
+        "y": y + oy,
+        "visibility": visibility,
+        "valid": 1,
+    }
+
+
+def _fill_keypoint_row(row, landmarks, img_w, img_h, PoseLandmarkEnum, offset, center_raw):
+    for name, landmark_name in TRACKED_LANDMARKS.items():
+        record = _landmark_to_record(
+            landmarks,
+            getattr(PoseLandmarkEnum, landmark_name),
+            img_w,
+            img_h,
+            offset,
+            KEYPOINT_VISIBILITY_THRESH,
+        )
+        row[f"{name}_x"] = record["x"]
+        row[f"{name}_y"] = record["y"]
+        row[f"{name}_visibility"] = record["visibility"]
+        row[f"{name}_valid"] = record["valid"]
+
+    if center_raw is not None:
+        row["center_x"] = center_raw[0]
+        row["center_y"] = center_raw[1]
+        row["center_valid"] = 1
 
 
 def _distance(a, b):
@@ -228,7 +328,17 @@ def _draw_arm(frame, arm_points, color=(0, 165, 255)):
         cv2.putText(frame, name, (pt[0] + 6, pt[1] - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.4, color, 1)
 
 
-def process_target_person(frame, results, TARGET_ID, pose_estimator, trajectory, arm_history=None, arm_side="right"):
+def process_target_person(
+    frame,
+    results,
+    TARGET_ID,
+    pose_estimator,
+    trajectory,
+    arm_history=None,
+    arm_side="right",
+    video_path="",
+    frame_idx=None,
+):
     """
     对当前帧中的目标人物进行处理：
     - 只裁剪 YOLO/ByteTrack 锁定的目标人物 ROI 做 Mediapipe Pose
@@ -237,13 +347,20 @@ def process_target_person(frame, results, TARGET_ID, pose_estimator, trajectory,
     - 对手臂关键点做可见度、跳变和肢段长度过滤
     """
 
+    keypoint_row = make_empty_keypoint_row(
+        video_path=video_path,
+        frame_idx=frame_idx,
+        target_id=TARGET_ID,
+        target_locked=TARGET_ID is not None,
+    )
+
     target_box = _get_target_box(results, TARGET_ID)
     if target_box is None:
-        return
+        return keypoint_row
 
     crop, crop_box = _expanded_crop(frame, target_box)
     if crop is None or crop_box is None or crop.size == 0:
-        return
+        return keypoint_row
 
     x1, y1, x2, y2 = crop_box
 
@@ -253,7 +370,9 @@ def process_target_person(frame, results, TARGET_ID, pose_estimator, trajectory,
     if not pose_result.pose_landmarks:
         # 这一帧没识别到骨架，直接返回
         cv2.rectangle(frame, (x1, y1), (x2, y2), (80, 80, 80), 2)
-        return
+        return keypoint_row
+
+    keypoint_row["pose_valid"] = 1
 
     # 2. 在 ROI 上画骨架，再合回原图
     pose_estimator.draw(crop, pose_result)
@@ -280,6 +399,16 @@ def process_target_person(frame, results, TARGET_ID, pose_estimator, trajectory,
     center_raw = None
     if center_roi is not None:
         center_raw = (center_roi[0] + x1, center_roi[1] + y1)
+
+    _fill_keypoint_row(
+        keypoint_row,
+        pose_result.pose_landmarks.landmark,
+        w,
+        h,
+        pose_estimator.mp_pose.PoseLandmark,
+        offset,
+        center_raw,
+    )
 
     # 4. 对重心做一点平滑（减少抖动）
     prev_center = trajectory[-1] if trajectory else None
@@ -328,3 +457,5 @@ def process_target_person(frame, results, TARGET_ID, pose_estimator, trajectory,
     bx1, by1, bx2, by2 = target_box
     cv2.rectangle(frame, (x1, y1), (x2, y2), (160, 120, 80), 1)
     cv2.rectangle(frame, (bx1, by1), (bx2, by2), (0, 255, 0), 2)
+
+    return keypoint_row
