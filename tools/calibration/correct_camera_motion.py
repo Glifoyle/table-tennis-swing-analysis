@@ -119,7 +119,7 @@ def main():
     parser.add_argument("--play", type=Path, nargs=2, required=True, metavar=("LEFT", "RIGHT"),
                         help="the two play clips to triangulate")
     parser.add_argument("--focal", choices=("auto", "yes", "no"), default="auto",
-                        help=f"also correct focal length; auto = when it changed by over {FOCAL_AUTO:.1%}")
+                        help=f"also correct focal length; auto = when it changed by over {FOCAL_AUTO:.1%}%")
     parser.add_argument("--save-backgrounds", type=Path, metavar="DIR",
                         help="also save the four median backgrounds as PNG")
     args = parser.parse_args()

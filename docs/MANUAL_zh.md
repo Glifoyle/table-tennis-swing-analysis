@@ -12,7 +12,7 @@ A3 自印棋盘格（内角点 7 × 4，格边 48 mm）。第 2–7 节的命令
 ## 0. 每次开终端先做
 
 ```bash
-cd ~/Documents/programming/python_repositories/pose_demo_codex_test
+cd ~/Documents/programming/python_repositories/table-tennis-swing-analysis
 source .venv/bin/activate        # 之后的 python 都是项目自己的环境
 export PATH=/opt/homebrew/bin:$PATH   # 让脚本找得到 ffmpeg、ffprobe
 ```
