@@ -1,0 +1,105 @@
+// 项目流程图 / project pipeline. 生成：dot -Tpdf docs/pipeline.dot -o docs/pipeline.pdf（另存一份 -Tpng）
+// ClawsGO Science Agent，2026-12-08
+digraph pipeline {
+  graph [rankdir=TB, fontname="PingFang SC", fontsize=13, nodesep=0.3, ranksep=0.32, pad=0.3,
+         newrank=true, compound=true,
+         label=<<b>乒乓球双机动作分析 · 项目流程图</b>　（2026-12-08，参数按现在的 iPad + iPhone、240 fps、A3 板）<br align="left"/><font point-size="11">每个框：<b>做什么</b> / 要输的命令 / → 得到什么。　L = iPad 视频（左），R = iPhone 视频（右），Δ = 左 − 右 的秒数，O = 这次的输出目录。　命令都在项目根目录、激活 .venv 后输入，任何脚本加 -h 看全部参数。</font><br align="left"/>>,
+         labelloc=t, labeljust=l];
+  node  [shape=box, style="rounded,filled", fontname="PingFang SC", fontsize=12, margin="0.14,0.07", penwidth=1.2];
+  edge  [fontname="PingFang SC", fontsize=11, color="#555555", arrowsize=0.8];
+
+  // ---------- 1 拍摄前与拍摄 ----------
+  subgraph cluster_shoot {
+    label=<<b>① 拍摄</b>>; style="rounded,filled"; fillcolor="#f3f6fb"; color="#9db3d6";
+    board [fillcolor="white", label=<<b>打印标定板</b><br/><font face="Menlo" point-size="10">python tools/qa/make_chessboard_pdf.py 板.pdf</font><br/>→ A3、内角点 7 × 4、格边 48 mm>];
+    shoot [fillcolor="white", label=<<b>现场拍摄</b><br/>照 tools/qa/FIELD_CHECKLIST.md 和走位图做<br/>iPad 在球员身后（左），iPhone 在侧面（右）<br/>240 fps；iPhone 长按锁定 AE/AF；之后不碰机位<br/>先拍标定，再拍打球；每段开头拍手或摇铃>];
+    imp   [fillcolor="white", label=<<b>数据线导入</b><br/>设置 → 照片 → 「保留原片」，用「图像捕捉」<br/>→ video_samples/日期/ 下的 IMG_xxxx.MOV<br/><font point-size="10">（IMG_E…mov 和 .AAE 不需要）</font>>];
+    board -> shoot -> imp;
+  }
+
+  // ---------- 2 检查 ----------
+  subgraph cluster_qa {
+    label=<<b>② 检查素材（tools/qa/check_shot.py，最好在现场就跑）</b>>; style="rounded,filled"; fillcolor="#fbf7ee"; color="#d9bf86";
+    shot  [fillcolor="white", label=<<b>shot：元数据、同步、亮度、标定板</b><br/><font face="Menlo" point-size="10">python tools/qa/check_shot.py shot L R --fps 240 --pattern-size 7 4</font><br/>→ <b>Δ</b>（每一对视频都要跑一次，标定对和打球对的 Δ 不同）>];
+    moved [fillcolor="white", label=<<b>moved：机位中途动了没有</b><br/><font face="Menlo" point-size="10">python tools/qa/check_shot.py moved 标定片 打球片1 打球片2 …</font><br/>→ 每台相机各跑一次>];
+    cover [fillcolor="white", label=<<b>cover：板子到没到球员的位置</b><br/><font face="Menlo" point-size="10">python tools/qa/check_shot.py cover 标定片 打球片 --pattern-size 7 4</font><br/>→ FAIL 多：下次按走位图重拍标定>];
+  }
+
+  // ---------- 3 标定 ----------
+  subgraph cluster_calib {
+    label=<<b>③ 双机标定（tools/calibration/，用标定那一对的 Δ）</b>>; style="rounded,filled"; fillcolor="#eef7f1"; color="#8cc5a0";
+    sync  [fillcolor="white", label=<<b>并排预览</b><br/><font face="Menlo" point-size="10">python tools/calibration/sync_video_audio.py L R O/calib_synced.mp4 --offset Δ</font><br/>→ calib_synced.mp4（看拍手是否同一帧）>];
+    pairs [fillcolor="white", label=<<b>挑出静止、不重复的板子姿态</b><br/><font face="Menlo" point-size="10">python tools/calibration/select_chessboard_pairs.py O/calib_synced.mp4 O/pairs.json \<br/>    --offset Δ --pattern-size 7 4</font><br/>→ pairs.json>];
+    calib [fillcolor="white", label=<<b>标定</b><br/><font face="Menlo" point-size="10">python tools/calibration/calibrate_stereo.py L R O/pairs.json O/stereo.json \<br/>    --board chessboard --pattern-size 7 4 --square-size 0.048 --distortion-model k1</font><br/>→ <b>stereo.json</b>（两台相机的参数和相对位置）>];
+    ccal  [fillcolor="white", label=<<b>检查标定</b><br/><font face="Menlo" point-size="10">python tools/qa/check_shot.py calib O/stereo.json --baseline 4 6 --videos L R</font><br/>→ 有 FAIL 就停，不要往下做 3D>];
+    fix   [fillcolor="#fff2f0", color="#d73027", label=<<b>机位转了一点：按背景修正（每对打球片一次）</b><br/><font face="Menlo" point-size="10">python tools/calibration/correct_camera_motion.py O/stereo.json O/stereo_L_R.json \<br/>    --calib L标定 R标定 --play L打球 R打球</font><br/>→ stereo_L_R.json（最后一行 PASS 才写出；FAIL = 相机平移了，重拍标定）>];
+    sync -> pairs -> calib -> ccal;
+  }
+
+  // ---------- 4 2D ----------
+  subgraph cluster_2d {
+    label=<<b>④ 2D 关键点（每台相机的每段打球视频各跑一次）</b>>; style="rounded,filled"; fillcolor="#f5f0fa"; color="#b9a2d6";
+    mp  [fillcolor="white", label=<<b>找人 + 出身体关键点</b><br/><font face="Menlo" point-size="10">python mediapipe_main.py 视频 --no-display --output-dir O/IMG_xxxx</font><br/>先试跑加 --max-frames 600<br/>→ <b>raw_keypoints.csv</b>（每帧每个点的像素坐标）>];
+    inner [fillcolor="#f7f7f7", color="#aaaaaa", fontsize=10, label=<<b>被它自动调用，不用单独运行：</b><br/>target_selector.py 选跟谁 · person_processor.py 裁人、填表<br/>pose_estimator.py MediaPipe Pose · motion.py 重心、轨迹<br/>yolov8n.pt 找人的模型>];
+    mp -> inner [style=dotted, arrowhead=none, color="#aaaaaa"];
+  }
+
+  // ---------- 5 3D ----------
+  subgraph cluster_3d {
+    label=<<b>⑤ 3D（用打球那一对的 Δ）</b>>; style="rounded,filled"; fillcolor="#eef6f8"; color="#8fbccb";
+    conv [fillcolor="white", label=<<b>换成三角化的输入格式</b>（左右各一次）<br/><font face="Menlo" point-size="10">python tools/calibration/convert_keypoints_for_3d.py O/IMG_L/raw_keypoints.csv L O/L_2d.csv \<br/>    --calibration O/stereo.json --side left　　（右边：--side right）</font><br/>→ L_2d.csv、R_2d.csv>];
+    tri  [fillcolor="white", label=<<b>三角化</b><br/><font face="Menlo" point-size="10">python tools/calibration/triangulate_pose_3d.py O/L_2d.csv O/R_2d.csv O/stereo.json O/3d.csv \<br/>    --offset Δ --time-tolerance-ms 2.5</font><br/>→ <b>3d.csv</b>（x_m y_m z_m、重投影误差、status）>];
+    todo [fillcolor="#f7f7f7", color="#aaaaaa", style="rounded,filled,dashed", label=<<b>待做</b>：还没有读 3d.csv 的分析脚本<br/>（3D 关节角、挥拍分期都还在 2D 上做）>];
+    conv -> tri;
+    tri -> todo [style=dashed];
+  }
+
+  // ---------- 6 分析 ----------
+  subgraph cluster_ana {
+    label=<<b>⑥ 2D 分析（输入 raw_keypoints.csv，比较时用同一台相机的视频）</b>>; style="rounded,filled"; fillcolor="#fdf3ec"; color="#e3a982";
+    phase [fillcolor="white", label=<<b>挥拍分期 T1–T4、阶段时长</b><br/><font face="Menlo" point-size="10">python tools/analysis/swing_phases.py O/IMG_xxxx/raw_keypoints.csv … \<br/>    --outdir O/phases --fps 240 --hand right --lang zh</font><br/>→ strokes.csv 和图（PNG、SVG）>];
+    elbow [fillcolor="white", label=<<b>人工标注肘角，验证模型</b><br/><font face="Menlo" point-size="10">python tools/analysis/annotate_elbow.py extract / click / compare …</font><br/>→ 误差表、Bland–Altman 图>];
+    dtw   [fillcolor="white", label=<<b>挥拍相似度（DTW + SOM）</b><br/><font face="Menlo" point-size="10">python tools/compare_motion.py a.csv b.csv --features 右肘,右膝,体干 --fps 240</font><br/>→ dtw_matrix.png、som_components.png>];
+    clean [fillcolor="white", label=<<b>可选：平滑、换成身体坐标</b><br/><font face="Menlo" point-size="10">postprocess_keypoints.py → normalize_keypoints.py</font><br/>→ filtered / normalized_keypoints.csv>];
+    phase -> elbow [label=" strokes.csv "];
+  }
+
+  // ---------- 不在主线 ----------
+  side [shape=note, fillcolor="#f7f7f7", color="#999999", fontsize=11, label=<<b>不在主线上，平时可以不看</b><br align="left"/>
+compare_video_cycles.py　两段视频并排慢放，用眼睛比<br align="left"/>
+tools/calibration/summarize_pose_2d.py　统计各关键点检出率<br align="left"/>
+tools/calibration/check_chessboard_detection.py　用一张照片测板子能不能识别<br align="left"/>
+tools/calibration/extract_video_frame.py　从视频取一帧<br align="left"/>
+generate_charuco_board.py、check_charuco_detection.py　以前的 ChArUco 板<br align="left"/>
+test_mediapipe_pose*.py　最早的实验<br align="left"/>
+motion_analysis_pca_som.py　<b>假数据演示，不能用于发表</b><br align="left"/>
+share_20261118/　11/18 分享用的代码副本（和主目录重复）<br align="left"/>
+presentation_assets/、output/　汇报幻灯片和生成的 PDF<br align="left"/>
+tools/recruit/　招募海报<br align="left"/>
+根目录的 PNG、MP4　以前的临时结果<br align="left"/>
+<br align="left"/>
+<b>放东西的地方</b><br align="left"/>
+video_samples/日期/　原始视频（只读，不要改）<br align="left"/>
+analysis_outputs/　每次分析新建一个目录，脚本不会覆盖已有文件<br align="left"/>
+docs/MANUAL_zh.md　逐条命令说明、怎么判断结果对不对<br align="left"/>
+docs/project-map.html　按问题查代码在哪一行<br align="left"/>>];
+
+  // ---------- 跨阶段的线 ----------
+  imp -> shot;
+  shot -> sync  [label=" 标定对的 Δ "];
+  ccal -> fix   [label=" moved 是 WARN/FAIL ", color="#d73027", fontcolor="#d73027"];
+  moved -> fix  [style=dashed, color="#d73027"];
+  imp -> mp     [label=" 打球视频 "];
+  ccal -> conv  [label=" 没动：stereo.json "];
+  fix -> conv   [label=" 动了：stereo_L_R.json ", color="#d73027", fontcolor="#d73027"];
+  mp -> conv    [label=" raw_keypoints.csv "];
+  mp -> phase; mp -> dtw; mp -> clean;
+
+  {rank=same; board; shoot; imp;}
+  {rank=same; shot; moved; cover;}
+  {rank=same; sync; mp;}
+  {rank=same; pairs; inner;}
+  {rank=same; calib; phase;}
+  {rank=same; ccal; elbow; dtw; clean;}
+  elbow -> side [style=invis];
+}

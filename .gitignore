@@ -1,6 +1,7 @@
 
 # ===== Python 缓存文件 =====
 __pycache__/
+.venv/
 *.py[cod]
 *.so
 
@@ -52,5 +53,19 @@ video_samples/*
 !video_samples/.gitkeep
 analysis_outputs/*
 !analysis_outputs/.gitkeep
+
+# ===== 本地数据与成品（含被试画面，只留本地）=====
+input/
+output/
+share_*/
+*.HEIC
+*.heic
+*.AAE
+*.pptx
+*.xlsx
+*.original
+# 幻灯片图片：由 make_figures*.py 生成或含被试画面，只提交生成脚本
+presentation_assets/*.png
+presentation_assets/stickers/
 
 # ===== End of GitIgnore Brigade =====

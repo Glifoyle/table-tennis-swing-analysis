@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>乒乓球动作分析 · 项目地图</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1140px;padding:4vh 4%;background:#f6f7f3;color:#203633;font:15px/1.6 system-ui,sans-serif}
+header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,32px);letter-spacing:-.04em}h2{font-size:22px}
+small,footer,.hint{color:#566c68;font-size:13px}
+input,button{font:inherit;color:inherit;background:white;border:1px solid #d4deda;border-radius:10px;padding:9px 14px;cursor:pointer}
+input{width:min(100%,370px);cursor:text;padding:12px 16px}
+button:hover,a:hover{border-color:#007769;color:#00695d}
+button[aria-pressed=true]{background:#145b51;color:white;border-color:#145b51}
+nav{margin:24px 0 16px;gap:6px}nav button{border-radius:30px;font-size:14px}
+main{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;align-items:start}
+section,aside{min-width:0}aside{background:white;border:1px solid #dce4de;border-radius:16px;padding:24px;position:sticky;top:16px}
+ul{list-style:none;padding:0;margin:0}ul ul{padding-left:26px}
+li{position:relative;padding:5px 0}
+ul ul>li:before,ul ul>li:after{content:"";position:absolute;left:-15px;border-left:1.5px solid #9eb8b0}
+ul ul>li:before{top:-5px;height:39px;width:14px;border-bottom:1.5px solid #9eb8b0;border-radius:0 0 0 9px}
+ul ul>li:not(:last-child):after{top:32px;bottom:-5px}
+.node{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px}
+.node b,.node code{display:block}.node code{color:#566c68}
+.node[aria-pressed=true] code{color:#dbf4ef}
+.node span:last-child{font-size:12px;flex-shrink:0}
+code,a{overflow-wrap:anywhere}code{font:13px/1.55 ui-monospace,monospace}
+aside p{margin:14px 0}aside h2{margin:5px 0}a{color:#00695d;text-underline-offset:3px}
+dt{color:#546964;font-size:13px;margin-top:12px}dd{margin:2px 0}
+.row{gap:6px}.row button{font-size:13px;padding:6px 9px}
+footer{border-top:1px solid #d4deda;margin-top:26px;padding:16px 0}
+summary{cursor:pointer;color:#126354}details{margin-top:16px}
+.speech{border-left:3px solid #388579;padding-left:15px;margin:18px 0;line-height:1.85;overflow-wrap:anywhere}
+.speech strong{display:block;margin-top:4px}
+.speech p{margin:6px 0 12px}
+aside .row{margin:12px 0}
+aside{overflow-wrap:anywhere}
+@media(max-width:760px){main{display:flex;flex-direction:column;gap:14px}section,aside{width:100%}aside{position:static;padding:16px}ul ul{padding-left:18px}.node{padding:8px 10px}.node span:last-child{max-width:65px}input{width:100%}}
+</style>
+<header><div><small>乒乓球动作分析　/　代码导览</small><h1>从一段视频到一次挥拍</h1></div>
+<input type="search" aria-label="搜索项目" placeholder="中日文搜索，如 重心、打球時点、DTW"></header>
+<nav aria-label="查看路线"></nav>
+<main>
+<section><p class="hint" id="hint"></p><ul id="tree"></ul></section>
+<aside aria-live="polite"></aside>
+</main>
+<footer>2026-12-08 工作区快照 · 线条含义见各路线说明 · <a href="MANUAL_zh.md">命令行手册</a>　<a href="../tools/qa/FIELD_CHECKLIST.md">拍摄清单</a>　<a href="../tools/calibration/README.md">标定说明</a></footer>
+<script>
+const entries = {}
+function add(id, title, file, input, output, note, symbols = '') {
+  entries[id] = {title, file, input, output, note, symbols}
+}
+const cal = 'tools/calibration/'
+const ana = 'tools/analysis/'
+add('main','读取视频，逐帧找人','mediapipe_main.py','视频 + yolov8n.pt','raw_keypoints.csv、keypoint_detection_summary.csv、trace_events.csv','从 main 第 327 行开始。YOLO 找人，ByteTrack 分配 ID。主循环负责选人、处理目标和写表。跟丢人时清空轨迹与手臂历史，没检测到人也写一行。','main · model.track · stable_threshold · arm_side · update_detection_stats')
+add('raw','每帧的身体坐标','raw_keypoints.csv','主程序写入，每帧一行','可分别用于分期、动作比较、清洗和双机转换','先记住这张表。想查某一帧的手腕，先看 frame_idx、target_id 和 right_wrist_valid，再看 right_wrist_x、right_wrist_y。默认目录是 analysis_outputs，可用 --output-dir 指定。','right_wrist_visibility · target_locked · pose_valid')
+add('select','画面里跟着谁？','target_selector.py','每个人的跟踪 ID、连续出现次数','锁定的 target_id 或空值','主程序把门槛设为 5 帧。未锁定时选连续出现次数最多且达到门槛的人。想查选错人、换人或丢失，再回主循环看重置逻辑。','select_stable_target_fast · candidate_counter')
+add('person','把一个人变成一行坐标','person_processor.py','原帧、目标框、姿态模型、历史轨迹','一行关键点数据和预览画面','从第 400 行读。先裁剪目标，再估计姿态，把局部坐标换回原画面。第 483 行填表，随后才处理预览轨迹。查 CSV 数值看填表逻辑，查画面抖动看后半段。','process_target_person · _expanded_crop · _fill_keypoint_row · _extract_arm_points · make_empty_keypoint_row')
+add('pose','识别肩、肘、腕等身体点','pose_estimator.py','裁剪出的单人图像','MediaPipe Pose 的姿态结果','主程序创建 PoseEstimator，再交给目标处理函数。后者调用 estimate。想看模型配置，从构造函数读起。','PoseEstimator · __init__ · estimate · draw')
+add('motion','怎么算重心、画轨迹？','motion.py','身体关键点、图像尺寸','估计的二维重心、质量覆盖率和轨迹绘制','按身体各段的质量比例加权。目标处理模块负责调用重心计算和跳变检查，主循环负责调用轨迹绘制。','get_center_of_mass_details · is_valid_jump · draw_trajectory')
+add('post','补短缺口，减少抖动','postprocess_keypoints.py','raw_keypoints.csv','filtered_keypoints.csv、keypoints_before_after.png','独立运行时插值并用 Savitzky–Golay 滤波。挥拍分期也会直接借用这里的两个函数，所以可以从原始表直接做分期。','interpolate_short_gaps · smooth_finite_segments · process_columns')
+add('norm','换成身体自身的坐标','normalize_keypoints.py','filtered_keypoints.csv','normalized_keypoints.csv','默认以重心为原点，用躯干长度作单位。想查身体大小、画面位置对坐标的影响，从这里看。','normalized_row · normalized_point')
+add('phase','一拍从哪里开始、何时结束？',ana+'swing_phases.py','raw_keypoints.csv，可另传原视频','strokes.csv 逐拍记录、summary.csv 分段汇总、多段时 comparison.csv','从 analyse 追到 detect。按手腕二维速度找 T1 引拍最快、T2 转向、T3 前挥最快、T4 前挥速度降至零。T3 用来近似击球附近的时刻，实际触球帧还要看视频。','analyse · track · forward_direction · detect · event_sheet')
+add('fig','画分期图和讲解图',ana+'figures.py','分期脚本传入的分析结果，讲解图还用视频','时间轴、相位归一化曲线、阶段时长、变异系数和单拍图','改颜色、图例、遮脸和排版看这里。事件帧由分期脚本计算。人工核对肘角时也会调用这里的 Bland–Altman 绘图函数。','timeline · normalized · durations · variability · stroke_explainer · bland_altman')
+add('elbow','人工核对肘角',ana+'annotate_elbow.py','原视频 + strokes.csv，比较时再读 raw_keypoints.csv','annotations.csv、肘角 comparison.csv、Bland–Altman 图','按 T2、T3 取帧，手点肩肘腕，与模型估计对照。这里的 comparison.csv 记录人工与模型差异，分期目录下同名表记录视频段间差异。','cmd_extract · cmd_click · cmd_compare')
+add('compare','两次挥拍有多像？','tools/compare_motion.py','每名受试者一份原始关键点 CSV','DTW 距离矩阵图 dtw_matrix.png、SOM 图 som_components.png','自己按右手腕速度峰值截固定窗口，再比较动作曲线。它和 T1–T4 分期都能直接读 raw_keypoints.csv，两者切拍方法不同。','segment_swings · dtw_distance · dtw_matrix · plot_som')
+add('qa','现场检查拍摄质量','tools/qa/check_shot.py','标定或动作视频、标定参数','同步、亮度、机位移动、覆盖范围和标定检查结果','拍摄时先看 shot。怀疑三脚架移位看 moved，检查标定板覆盖看 cover，检查 stereo.json 看 calib。','shot · moved · cover · calib')
+add('sync','对齐两台相机的时间',cal+'sync_video_audio.py','同一段拍摄的左右视频','时间差和并排预览视频','可由音频估计或传入 --offset。标定录像和打球录像各自求时间差，三角化用打球那一段的值。','estimate_offset · export_preview')
+add('pairs','挑选清晰的棋盘格帧对',cal+'select_chessboard_pairs.py','标定用同步预览和时间差','pairs.json','寻找棋盘格静止且姿态有变化的时刻，供标定脚本回到两份原片取帧。','corners · distance')
+add('cal','算出两台相机的位置关系',cal+'calibrate_stereo.py','左右标定原片、帧对、板型与尺寸','stereo.json','计算相机内参、畸变和两机相对位姿。普通棋盘格与 ChArUco 使用不同的检测逻辑。','calibrate · read_corners')
+add('convert','给左右坐标加时间戳',cal+'convert_keypoints_for_3d.py','每侧 raw_keypoints.csv + 对应原视频，可提供 stereo.json','每侧一份带 source_time_s 的 *_2d.csv','用 ffprobe 读取时间戳，按需缩放到标定分辨率。左右各跑一次，重心属于推算量，转换时只取带可见度的点。','frame_times · source_frame_0based')
+add('fix','机位转了一点，修正标定',cal+'correct_camera_motion.py','stereo.json + 左右标定原片 + 左右打球原片','这一对打球片专用的 stereo_L_R.json','check_shot moved 不是 PASS 时用。用背景求相机的转动和焦距变化，再改写外参。残差中位数小于 2 px 才写出文件，更大说明相机平移了，只能重拍标定。每对打球片跑一次。','median_background · match_backgrounds · fit_rotation')
+add('tri','从两个视角还原 3D',cal+'triangulate_pose_3d.py','左右 *_2d.csv + stereo.json + 动作视频时间差','三维坐标与重投影误差等质量信息','按时间配对，再三角化。--offset 取左侧时间减右侧时间，匹配不佳先看 pair_rows。','pair_rows · read_observations · reprojection_error')
+add('summary','检查双视角试验表的缺口',cal+'summarize_pose_2d.py','含 pair_time_s、source_time_s、track_id 的试验 CSV','各点检出率与缺口统计','当前转换脚本输出缺少 pair_time_s，无法直接接这里。单机检出率可看主程序写的 keypoint_detection_summary.csv。','summarize')
+add('video','把两段视频并排看','compare_video_cycles.py','两个视频片段','并排对比视频','用 FFmpeg 截取并拼接，适合直接目视比较。参数示例见根目录 README。','build_command')
+add('board','打印普通棋盘格','tools/qa/make_chessboard_pdf.py','棋盘格规格','棋盘格 PDF','拍摄标定素材前使用。')
+add('chess','检测普通棋盘格',cal+'check_chessboard_detection.py','棋盘格图像','角点检测结果','选帧、现场检查和标定都会用到这里的检测逻辑。','ChessboardDetector · find_chessboard_sb')
+add('char','生成 ChArUco 板',cal+'generate_charuco_board.py','板型参数','ChArUco 板图','标定与检测共用这里的板型定义。','create_board')
+add('check','检测 ChArUco 板',cal+'check_charuco_detection.py','标定板图像','检测结果','检查图像中的标记和角点。')
+add('frame','从视频抽一帧',cal+'extract_video_frame.py','视频与时间位置','单帧图片','可拿去检查标定板。')
+add('demo','模拟数据演示','motion_analysis_pca_som.py','随机生成的数据','PCA 与 SOM 演示','熟练者和初学者是模拟分组。要看实拍数据的动作比较，找 tools/compare_motion.py。')
+add('hands','摄像头识别手指','test_mediapipe_pose.py','摄像头','手部预览','独立的 MediaPipe Hands 示例。')
+add('traj','轨迹实验','test_mediapipe_pose_traj.py','视频','轨迹演示','独立实验，正式入口见 mediapipe_main.py。')
+add('test','视频姿态实验','test_mediapipe_pose_video.py','视频','姿态预览','独立的 YOLO 和 Pose 示例。')
+add('share','分享时保留的副本','share_20261118/','当时的代码与资料','03_code/ 等子目录','搜索碰到两个同名文件时，优先看根目录和 tools/ 下的现用版本。')
+add('slides','汇报图与讲义','presentation_assets/','汇报材料','图表与 handout/','包含 make_figures.py、make_figures_60.py、make_setup_correct.py、make_condition_fig.py、build_number_sources.py。')
+add('flyer','受试者招募材料','tools/recruit/','招募文案','传单','包含 make_flyer.py 和 make_research_flyer.py。')
+add('out','结果放在哪里？','output/','各次实验','结果与汇报资料','主程序默认写 analysis_outputs/。手册示例用 --output-dir 指定目录。找原片也可看 video_samples/ 和 input/。')
+
+// Spoken explanations use the current implementation and its limits.
+function japanese(id, question, answer, followUp, detail) {
+  Object.assign(entries[id], {question, answer, followUp, detail})
+}
+japanese('raw','このプログラムで何ができますか？',
+  '卓球の動画から、選手の肩や肘、手首などの位置をフレームごとに記録します。そのデータを使って、一回のスイングをいくつかの局面に分けたり、スイング同士を比較したりできます。',
+  '選手が映っていないフレームはどうしますか？','そのフレームも一行残して、座標は空欄にします。こうすると、後から動画のフレーム番号と照らし合わせられます。')
+japanese('main','動画からどうやって選手の動きを取り出しますか？',
+  'まず、YOLOで画面の中の人を検出します。次に、ByteTrackで一人ひとりにIDを付けて追跡します。対象が決まったら、その人の画像を切り出して、MediaPipe Poseで関節の位置を推定します。',
+  '追跡中に選手を見失ったらどうしますか？','対象のIDが消えたら、重心の軌跡や腕の位置の履歴を消して、もう一度対象を選びます。再び選ばれた人が同じ選手かどうかは、映像で確認する必要があります。')
+japanese('select','複数の人が映ったら、誰を追跡しますか？',
+  '同じIDが何フレーム連続で検出されたかを数えます。まだ対象が決まっていないときは、連続して検出された回数が最も多い人を、現在の設定では5フレーム以上で追跡対象にします。',
+  'その人が選手だと分かるのですか？','この処理で見ているのはIDの連続性です。審判や観客も映る場合は、意図した選手を追えているか確認が必要です。')
+japanese('person','切り出した画像の座標をどうやって元に戻しますか？',
+  '切り出した画像の幅と高さを使って、関節の位置をピクセルに換算します。そこに、切り出した領域の左上の座標を足すと、元の画像上の位置が分かります。',
+  '画面に描いた重心と保存した重心は同じですか？','CSVにはまず推定した重心を記録します。その後、表示用の軌跡には前の位置も使って、急な変化を抑えています。')
+japanese('pose','姿勢推定には何を使っていますか？',
+  'MediaPipe Poseを使っています。選手の画像をRGBに変換してモデルに入力し、肩や肘、手首などの位置を推定します。',
+  'モデルの設定はどうしていますか？','動画用のモードで、関節点の平滑化を有効にしています。検出と追跡の信頼度のしきい値は、どちらも0.8です。')
+japanese('motion','身体の重心はどうやって求めていますか？',
+  'まず、体を上腕や前腕などの部分に分けます。各部分の両端の位置から、その部分の重心を推定します。最後に、体重に占める割合に応じて重みを付けて平均し、画像上の全身の重心を求めます。',
+  '体の一部が隠れたらどうしますか？','計算に使えた部分の質量比を足します。合計が全体の60％未満なら、そのフレームの重心は欠測とします。60％以上なら、使えた部分の質量比で重みを付け直します。')
+japanese('post','手首の位置が一時的に取れないときはどうしますか？',
+  '欠測区間の前後に有効な座標があれば、短い区間だけを直線で補間します。その後、連続して値がある区間ごとに、サビツキー・ゴーレイフィルタで細かい揺れを抑えます。',
+  '何フレームまで補間しますか？','この後処理を単独で実行するときの初期設定は5フレームです。それより長い欠測は残します。')
+japanese('norm','座標を正規化するのはなぜですか？',
+  '画面の中の立ち位置や、カメラからの距離によって、同じ動作でも座標が変わるからです。基本的には各点の座標から重心の座標を引いて、体幹の長さで割ります。',
+  'カメラの角度の違いも補正できますか？','この処理で調整できるのは、主に画像上の位置と大きさです。撮影方向による見え方の違いは残ります。')
+japanese('phase','一回のスイングをどうやって区切っていますか？',
+  'ラケットを持つ側の手首に注目しています。まず、手首を前に振る速度がピークになる時点をT3とします。その前後で、前後方向の速度がゼロに近づく時点を探して、切り返しをT2、フォロースルーの終わりをT4とします。さらに、T2より前で後ろに引く速度が最大になる時点をT1とします。',
+  'T3が実際の打球時点だと言えますか？','T3は打球のタイミングを推定するための目安です。ボールとラケットが接触する瞬間とどの程度ずれるかは、映像などで別に確認する必要があります。')
+japanese('fig','長さの違うスイングをどうやって同じ図に描きますか？',
+  'T1からT4までの区間を、T2とT3で三つに分けます。それぞれの区間でデータを補間して、同じ局面が横軸の同じ位置に来るようにそろえます。',
+  '実際にかかった時間は分かりますか？','はい。波形をそろえる前の各局面の所要時間も別に集計しているので、動きの形と時間の両方を確認できます。')
+japanese('elbow','肘の角度が正しく推定できているか、どう確かめますか？',
+  'T2とT3の画像を取り出し、肩、肘、手首の位置を手作業で指定します。そこから計算した肘の角度と、同じフレームでモデルが推定した角度を比較します。',
+  'その比較で何が分かりますか？','Bland–Altmanプロットで、両者の差に偏りがあるか、差がどの程度ばらつくかを見ます。比較しているのは画像上の二次元の角度です。')
+japanese('compare','スイング同士の違いをどうやって数値化しますか？',
+  '右手首の速さがピークになる前後を、一定の長さで切り出します。次に、DTWという方法で、二つの波形の時間軸を部分的に伸び縮みさせながら、どの時点とどの時点が対応するかを求めます。対応した値の差の絶対値を平均して、距離としています。',
+  'どの特徴量を使いますか？　SOMにも同じ距離を使いますか？','DTWでは、比較する二つのスイングで欠測が最も少ない特徴量を一つ選びます。組み合わせによって特徴量が変わる点に注意が必要です。SOMのほうは、各フレームの複数の特徴量を標準化し、主成分分析で二次元にしてから学習させます。')
+japanese('qa','撮影現場では何を確認しますか？','左右の動画のフレームレートや明るさ、音のずれを確認します。標定板が選手の動く範囲をカバーしているかも調べます。','撮影中にカメラが動いた場合は？','標定時とプレー時の映像を比較し、カメラの位置が変わった可能性があるかを調べます。')
+japanese('sync','2台のカメラをどうやって同期しますか？','両方のカメラで録音した音声の波形を時間方向にずらして、最もよく一致する位置を探します。そのずれを使って、左右の映像を並べて確認します。','標定時とプレー時で同じずれを使えますか？','録画を開始するタイミングが毎回違うので、録画の組ごとに時間差を求めます。')
+japanese('pairs','標定に使うフレームはどう選びますか？','同期した左右の映像から、両方でチェスボードの角が見えていて、板がほぼ静止している場面を探します。','似た画像が続くときは？','角の位置を比べて、板の位置や傾きが似た画像ばかりが選ばれないようにします。')
+japanese('cal','カメラのキャリブレーションはどう行いますか？','マスの大きさが分かっている板を、位置や傾きを変えて2台で撮影します。板の上の点が左右の画像のどこに写るかを使って、レンズのゆがみや、カメラ同士の位置と向きを推定します。','その結果はどこで使いますか？','求めたパラメータをstereo.jsonに保存して、左右の画像から三次元座標を求めるときに使います。')
+japanese('convert','左右の座標データをどう準備しますか？','それぞれの元動画からフレームの時刻を読み取り、関節の座標と対応付けます。必要に応じて、標定時の解像度に合わせて座標を換算します。','重心も変換しますか？','ここでは、画像上で検出できたかどうかを示す値がある身体の点だけを使います。各部位から計算した重心は対象から外しています。')
+japanese('fix','撮影の途中でカメラが少し動いたらどうしますか？','背景の模様を比べて、カメラがどれだけ回転したか、ズームが変わったかを求めます。その分だけキャリブレーション結果を直します。','直せない場合はありますか？','カメラの位置そのものがずれた場合は直せません。そのときは標定板をもう一度撮影します。')
+japanese('tri','二つの映像からどうやって三次元の位置を求めますか？','まず、時間差を補正して、左右で撮影時刻が近いフレームを組にします。次に、同じ関節が左右の画像のどこに写っているかと、カメラの位置や向きから、三角測量で空間上の位置を推定します。','精度はどう確認しますか？','求めた三次元の点を左右の画像に投影し直し、検出した点と何ピクセルずれるかを調べます。実際の位置との誤差をミリ単位で評価するには、別に基準となる測定値が必要です。')
+japanese('summary','検出の安定性をどう調べますか？','指定した時間帯で、各関節がどの程度検出できたか、何フレーム続けて欠測したかを集計します。','どのデータが必要ですか？','この試験用の集計には、左右を対応付けた時刻を示すpair_time_s列が必要です。現在の変換処理ではこの列を出力していません。')
+japanese('video','映像を並べて比較するにはどうしますか？','FFmpegで二つの動画から見たい区間を切り出し、横に並べて一つの動画にします。','何を確認できますか？','例えば、切り返しや振り終わりのタイミングを目で見比べられます。')
+japanese('board','標定板はどう用意しますか？','印刷用のチェスボードをPDFで作成します。','マスの大きさはどう確認しますか？','印刷後に一辺の長さを実測し、標定に使う値と一致するかを確認します。')
+japanese('chess','チェスボードのどこを検出しますか？','白と黒のマスが交わる、板の内側の格子点を画像から検出します。','どこで使いますか？','撮影時の確認やフレームの選択、カメラの標定に使います。')
+japanese('char','ChArUcoボードとは何ですか？','チェスボードに識別用のマーカーを組み合わせた標定板です。','板の設定はどこで決めますか？','板を生成する関数を、検出と標定の処理でも共通で使っています。')
+japanese('check','ChArUcoボードをどう確認しますか？','撮影した画像からマーカーと格子点を検出します。','目的は何ですか？','実際の撮影条件で、標定に使う点を読み取れるか確認するためです。')
+japanese('frame','動画の一場面をどう確認しますか？','指定した時刻のフレームを静止画として取り出します。','どんなときに使いますか？','例えば、標定板の角が鮮明に写っているかを調べるときです。')
+japanese('demo','この熟練者と初心者のデータはどこから来ましたか？','このデモでは、乱数で作った模擬データを使っています。','何のためのデモですか？','主成分分析や自己組織化マップの動作を確認するためです。実際の選手の比較には、撮影した動画から得たデータを使います。')
+japanese('hands','指の動きも見られますか？','手指の位置を推定するために、MediaPipe Handsを使った独立のデモがあります。','普段の解析でも使っていますか？','普段の動画解析ではMediaPipe Poseを使って、肩や肘、手首などを追っています。')
+japanese('traj','この実験用のコードは何をしますか？','動画から姿勢を推定し、軌跡の表示を試すためのコードです。','現在の処理はどこで見られますか？','現在の主な処理はmediapipe_main.pyから追えます。')
+japanese('test','この動画のデモでは何を試しますか？','動画の中から人を検出して、姿勢を推定する流れを確認します。','何を使っていますか？','人物の検出にはYOLOを、姿勢の推定にはMediaPipe Poseを使っています。')
+japanese('share','同じ名前のファイルが二つあるのはなぜですか？','資料を共有した時点のコードも、別のフォルダに保存してあるためです。','現在の実装はどちらですか？','現在の処理は、プロジェクト直下とtoolsフォルダのコードで説明します。')
+japanese('slides','発表資料の図はどこで作りますか？','発表用の図や配布資料は、presentation_assetsにまとめています。','解析用のグラフはどこですか？','スイングの局面ごとのグラフは、toolsのanalysisにあるfigures.pyで描きます。')
+japanese('flyer','このフォルダは何に使いますか？','研究への協力をお願いするための募集チラシを作るコードをまとめています。','どこにありますか？','toolsの中のrecruitフォルダです。')
+japanese('out','解析結果はどこに保存されますか？','主プログラムの初期設定では、analysis_outputsに保存されます。','動画ごとに分けられますか？','はい。実行時に出力先を指定して、動画ごとに別のフォルダに保存できます。')
+
+// Each nested list describes a branch, with a short label for the connecting edge.
+const routes = [
+  ['全景','从上往下读。每个分支都可以单独走。',[
+    ['main','视频入口',['raw','写出',['phase','看节奏'],['compare','比动作'],['post','清洗坐标'],['convert','双机 3D']]]]],
+  ['一帧怎么处理','连线表示上层代码调用下层功能。按画面处理顺序排列。',[
+    ['main','主循环',['select','选人'],['person','处理目标',['pose','识别姿态'],['motion','算重心']],['motion','画轨迹']]]],
+  ['挥拍与验证','同一张表分两路。分期脚本还会调用滤波和绘图函数。',[
+    ['raw','共同输入',['phase','读取',['post','借用函数'],['fig','调用绘图'],['elbow','传 strokes.csv']],['compare','独立读取']]]],
+  ['坐标清洗','连线表示上一步写出的文件交给下一步读取。',[
+    ['raw','原始像素',['post','补点和平滑',['norm','用滤波结果']]]]],
+  ['双机 3D','标定和打球分开处理。最后一步需要两路结果和打球时的时间差。',[
+    ['sync','标定录像',['pairs','读预览',['cal','读帧对和原片']]],
+    ['main','打球录像 × 2',['convert','每侧各转换一次']],
+    ['fix','机位转了',['cal','改写 stereo.json']],
+    ['tri','合并两路',['cal','提供 stereo.json'],['fix','或修正后的 stereo'],['convert','提供两份 2D 表'],['sync','提供打球时间差']]]],
+  ['辅助与副本','按用途查找。这里的工具可以分别使用。',[
+    ['qa','现场'],['video','视频'],['frame','抽帧'],['board','普通棋盘'],['chess','普通棋盘'],['char','编码板'],['check','编码板'],['summary','试验数据'],['demo','模拟'],['hands','示例'],['traj','示例'],['test','示例'],['share','历史'],['slides','汇报'],['flyer','招募'],['out','目录']]]
+]
+const links = {
+  main:['select','person','motion','raw'],raw:['main','person','phase','compare','post','convert'],
+  select:['main','person'],person:['main','pose','motion','raw'],pose:['person'],motion:['person','main'],
+  post:['raw','norm','phase'],norm:['post'],phase:['raw','post','fig','elbow','compare'],
+  fig:['phase','elbow'],elbow:['phase','fig','raw'],compare:['raw','phase','video'],
+  qa:['sync','cal','chess','fix'],fix:['qa','cal','tri'],sync:['qa','pairs','tri'],pairs:['sync','chess','cal'],
+  cal:['pairs','qa','convert','tri','fix'],convert:['raw','cal','tri'],tri:['cal','convert','sync','fix'],
+  char:['check','cal'],chess:['pairs','cal'],board:['chess'],check:['char'],summary:['convert','main'],demo:['compare']
+}
+const search = document.querySelector('input')
+const nav = document.querySelector('nav')
+const tree = document.querySelector('#tree')
+const hint = document.querySelector('#hint')
+const aside = document.querySelector('aside')
+let route = 0
+function element(tag, text) {
+  const node = document.createElement(tag)
+  node.textContent = text
+  return node
+}
+let speaking = false
+function show(id, scroll = false) {
+  const item = entries[id]
+  tree.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed',button.dataset.id === id))
+  aside.replaceChildren(element('small','文件说明'),element('h2',item.title))
+  const source = element(id === 'raw' ? 'code' : 'a',item.file)
+  if (id !== 'raw') {
+    source.href = '../' + item.file
+    source.target = '_blank'
+  }
+  const modes = element('div','')
+  modes.className = 'row'
+  for (const [mode, label] of [[false,'中文说明'],[true,'日语问答']]) {
+    const button = element('button',label)
+    button.setAttribute('aria-pressed',mode === speaking)
+    button.onclick = () => {
+      speaking = mode
+      show(id)
+      aside.querySelectorAll('button')[Number(mode)].focus()
+    }
+    modes.append(button)
+  }
+  aside.append(source,modes)
+  if (speaking) {
+    const speech = element('div','')
+    speech.className = 'speech'
+    speech.lang = 'ja'
+    const more = element('details','')
+    more.append(element('summary','追加の質問　' + item.followUp),element('p',item.detail))
+    speech.append(element('strong',item.question),element('p',item.answer),more)
+    aside.append(speech)
+  } else {
+    aside.append(element('p',item.note))
+  }
+  const list = element('dl','')
+  if (!speaking) list.append(element('dt','需要什么'),element('dd',item.input),element('dt','得到什么'),element('dd',item.output))
+  if (item.symbols) {
+    const symbols = element('dd','')
+    symbols.append(element('code',item.symbols))
+    list.append(element('dt','在文件里搜'),symbols)
+  }
+  aside.append(list)
+  const related = element('div','')
+  related.className = 'row'
+  for (const next of links[id] || ['main']) {
+    const button = element('button',entries[next].file.split('/').pop())
+    button.onclick = () => {
+      const index = routes.findIndex(r => contains(r[2], next))
+      openRoute(index, next)
+      if (matchMedia('(max-width:760px)').matches) aside.scrollIntoView({block:'start'})
+    }
+    related.append(button)
+  }
+  aside.append(element('small','相关文件'),related)
+  if (scroll && matchMedia('(max-width:760px)').matches) aside.scrollIntoView({block:'start'})
+}
+function contains(rows,id) {
+  return rows.some(([key,label,...children]) => key === id || contains(children,id))
+}
+function branch([id,label,...children]) {
+  const item = entries[id]
+  const li = element('li','')
+  const button = element('button','')
+  button.className = 'node'
+  button.dataset.id = id
+  const name = element('span','')
+  name.append(element('b',item.title),element('code',item.file.replace(/\/$/,'').split('/').pop()))
+  button.append(name,element('span',label))
+  button.onclick = () => show(id,true)
+  li.append(button)
+  if (children.length) {
+    const list = element('ul','')
+    list.append(...children.map(branch))
+    li.append(list)
+  }
+  return li
+}
+function openRoute(index, id) {
+  route = index
+  search.value = ''
+  const [,description,rows] = routes[index]
+  hint.textContent = description
+  Array.from(nav.children).forEach((button,i) => button.setAttribute('aria-pressed',i === index))
+  tree.replaceChildren(...rows.map(branch))
+  show(id || (index === 0 ? 'raw' : rows[0][0]))
+}
+routes.forEach(([title],index) => {
+  const button = element('button',title)
+  button.onclick = () => openRoute(index)
+  nav.append(button)
+})
+search.oninput = () => {
+  const query = search.value.trim().toLowerCase()
+  if (!query) return openRoute(route)
+  const results = Object.keys(entries).filter(id => {
+    const text = Object.values(entries[id]).join(' ').toLowerCase()
+    return query.split(/\s+/).every(term => text.includes(term))
+  })
+  function relevance(id) {
+    const item = entries[id]
+    if (item.file.toLowerCase().includes(query)) return 3
+    if (item.title.toLowerCase().includes(query)) return 2
+    if (item.question.toLowerCase().includes(query)) return 1
+    return 0
+  }
+  results.sort((a,b) => relevance(b) - relevance(a))
+  Array.from(nav.children).forEach(button => button.setAttribute('aria-pressed',false))
+  hint.textContent = '全项目匹配 ' + results.length + ' 项'
+  tree.replaceChildren(...results.map(id => branch([id,'查看'])))
+  if (results.length) show(results[0])
+  else aside.replaceChildren(element('p','试试「重心」「手腕」「同步」或文件名的一部分。'))
+}
+openRoute(0)
+</script>
+</html>
