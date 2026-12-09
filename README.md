@@ -1,4 +1,4 @@
-# mediapipe_pose_demo
+# table-tennis-swing-analysis
 
 ## 视频切片与时间对齐对比
 

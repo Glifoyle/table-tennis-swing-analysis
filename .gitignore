@@ -68,4 +68,10 @@ share_*/
 presentation_assets/*.png
 presentation_assets/stickers/
 
+# 含学校信息的材料，只留本地
+presentation_assets/build_deck_30.js
+presentation_assets/build_deck_60.js
+presentation_assets/handout/
+tools/recruit/
+
 # ===== End of GitIgnore Brigade =====
