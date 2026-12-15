@@ -37,10 +37,15 @@ through the image area where the player's body is during play.
 import argparse
 import csv
 import json
+import multiprocessing
+import os
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
+from time import perf_counter
 
 import cv2
 import numpy as np
@@ -77,6 +82,8 @@ BOTH_VIEWS_WARN = 25.0
 COVER_OK = 80.0              # 该部位落在标定板扫过区域内的比例（%）/ share inside the board area
 COVER_WARN = 50.0
 COVER_GROUPS = ("shoulder", "elbow", "wrist", "hip", "knee", "ankle")
+# Leave room for FFmpeg's own decoder threads on each worker.
+DEFAULT_WORKERS = min(6, max(1, (os.cpu_count() or 1) // 2))
 
 
 def rule(title):
@@ -260,7 +267,50 @@ def pose_distance(a, b):
                np.median(np.linalg.norm(a - b[::-1], axis=1)))
 
 
-def scan_chessboard(left, right, offset, every, limit, pattern, still_px_s):
+def board_times(left_duration, right_duration, offset, every, limit):
+    """Left timestamps in the common recording window, retaining the 0.5 s lead-in."""
+    stop = min(left_duration, right_duration + offset)
+    if limit is not None:
+        stop = min(stop, limit)
+    times = []
+    t = 0.5 + max(offset, 0.0)
+    while t < stop:
+        times.append(t)
+        t += every
+    return times
+
+
+def ordered_scan(scan, items, workers):
+    """Isolate OpenCV's global thread settings and keep chronological result order."""
+    workers = min(workers, len(items))
+    if workers <= 1:
+        yield from map(scan, items)
+        return
+    with ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn")) as pool:
+        yield from pool.map(scan, items)
+
+
+def chessboard_sample(left, right, offset, pattern, t):
+    """Detect both views and measure left-view motion at one instant."""
+    detector = ChessboardDetector(pattern)
+
+    def corners(path, seconds):
+        # The SB detector uses OpenCV's RNG. A frame must not depend on which
+        # other frames this worker happened to process first.
+        cv2.setRNGSeed(0)
+        return chessboard_corners(path, seconds, detector)
+
+    a = corners(left, t)
+    b = corners(right, t - offset)
+    speed = np.inf
+    if a is not None and b is not None:
+        later = corners(left, t + 0.1)
+        if later is not None:
+            speed = pose_distance(a, later) / 0.1
+    return t, a, b, speed
+
+
+def scan_chessboard(left, right, offset, times, pattern, still_px_s, workers=1):
     """按同步后的时刻扫描两路视频的棋盘格。
     Scan both views for the chessboard at synchronised instants.
 
@@ -268,26 +318,21 @@ def scan_chessboard(left, right, offset, every, limit, pattern, still_px_s):
     Returns per-view detections and the number of poses that are seen by both
     views, distinct from each other, and nearly still.
     """
-    detector = ChessboardDetector(pattern)
     found = {"left": [], "right": []}
     shared, usable = [], []
-    t = 0.5 + max(offset, 0.0)
-    while t < limit:
-        a = chessboard_corners(left, t, detector)
-        b = chessboard_corners(right, t - offset, detector)
+    sample = partial(chessboard_sample, left, right, offset, pattern)
+    # 姿态去重依赖先后顺序 / greedy pose selection must run in time order.
+    for t, a, b, speed in ordered_scan(sample, times, workers):
         if a is not None:
             found["left"].append(a)
         if b is not None:
             found["right"].append(b)
         if a is not None and b is not None:
-            later = chessboard_corners(left, t + 0.1, detector)
-            speed = pose_distance(a, later) / 0.1 if later is not None else np.inf
             shared.append((t, speed))
-            new = all(max(pose_distance(a, ka), pose_distance(b, kb)) >= DISTINCT_POSE_PX
-                      for ka, kb in usable)
-            if speed <= still_px_s and new:
+            if speed <= still_px_s and all(
+                    max(pose_distance(a, ka), pose_distance(b, kb)) >= DISTINCT_POSE_PX
+                    for ka, kb in usable):
                 usable.append((a, b))
-        t += every
     return found, shared, len(usable)
 
 
@@ -301,25 +346,19 @@ def coverage_cells(corner_sets, width=1920, height=1080):
     return len(set(zip(cols.tolist(), rows.tolist())))
 
 
-def scan_board(path, every, limit, max_scale):
-    """沿时间轴抽样并统计角点数 / Sample the timeline and count corners."""
+def scan_board(view, max_scale):
+    """Count ChArUco corners with one capture per camera."""
+    path, times = view
     board = create_board()
     detector = cv2.aruco.CharucoDetector(board)
     total = len(board.getChessboardCorners())
     cap = cv2.VideoCapture(str(path))
     if not cap.isOpened():
         raise ValueError(f"Could not open video: {path}")
-    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
-    frames = cap.get(cv2.CAP_PROP_FRAME_COUNT)
-    duration = frames / fps if frames and fps else limit
-    stop = min(duration, limit)
-    rows = []
-    t = 0.5
-    while t < stop:
-        rows.append((t, detect_board(cap, t, detector, total, max_scale)))
-        t += every
-    cap.release()
-    return rows, total
+    try:
+        return [(t, detect_board(cap, t, detector, total, max_scale)) for t in times], total
+    finally:
+        cap.release()
 
 
 def pose_check(video, max_frames, start=None):
@@ -373,13 +412,14 @@ def both_views_rate(left_times, right_times, offset, span, fps):
     return float((nearest <= 0.5 / fps).sum() / max(span * fps, 1) * 100)
 
 
-def charuco_section(left, right, offset, args):
+def charuco_section(left, right, offset, times, args):
     """旧的 ChArUco 板检查（5x7, 30 mm）；返回失败项数。
     Legacy ChArUco board check (5x7, 30 mm); returns the number of failures."""
     failures = 0
-    scans, total = {}, 24
-    for label, path in (("left", left), ("right", right)):
-        rows, total = scan_board(path, args.every, args.limit, args.max_scale)
+    scans = {}
+    views = [(left, times), (right, [t - offset for t in times])]
+    results = ordered_scan(partial(scan_board, max_scale=args.max_scale), views, args.workers)
+    for label, (rows, total) in zip(("left", "right"), results):
         scans[label] = rows
         best = max(rows, key=lambda r: r[1])
         level = ("pass" if best[1] >= MIN_CORNERS_OK
@@ -388,11 +428,7 @@ def charuco_section(left, right, offset, args):
                 f"median {int(np.median([r[1] for r in rows]))}/{total}")
         if level == "fail":
             failures += 1
-    # 右视角按同步偏移对齐到最近的抽样点 / align the right view to the nearest sample
-    shift = int(round(offset / args.every))
-    right_counts = {i: count for i, (_, count) in enumerate(scans["right"])}
-    shared = [(t, min(a, right_counts.get(i - shift, 0)))
-              for i, (t, a) in enumerate(scans["left"])]
+    shared = [(t, min(a, b)) for (t, a), (_, b) in zip(scans["left"], scans["right"])]
     best_shared = max(shared, key=lambda r: r[1]) if shared else (0, 0)
     level = ("pass" if best_shared[1] >= MIN_CORNERS_OK
              else "warn" if best_shared[1] >= MIN_CORNERS_WARN else "fail")
@@ -401,6 +437,54 @@ def charuco_section(left, right, offset, args):
     if level == "fail":
         failures += 1
         verdict("info", "Move the board closer to both cameras, or print a larger board.")
+    return failures
+
+
+def board_section(left, right, offset, metas, args):
+    """Scan the requested board over the shared timeline, returning the failure count."""
+    if args.board == "none":
+        rule("4. Board / 标定板")
+        verdict("info", "skipped (--board none, e.g. a play recording)")
+        return 0
+
+    times = board_times(metas["left"]["duration"], metas["right"]["duration"],
+                        offset, args.every, args.limit)
+    cols, rows_ = args.pattern_size
+    board = f"Chessboard {cols}x{rows_} / 棋盘格" if args.board == "chessboard" else "ChArUco / 标定板"
+    rule(f"4. {board}（每 {args.every:g} 秒抽样）")
+    if not times:
+        verdict("fail", "No board samples in the overlapping window", "check --limit and sync offset")
+        return 1
+
+    workers = min(args.workers, len(times) if args.board == "chessboard" else 2)
+    verdict("info", f"{len(times)} samples, left {times[0]:.3f}–{times[-1]:.3f} s, "
+            f"{workers} worker(s)")
+    started = perf_counter()
+    if args.board == "charuco":
+        failures = charuco_section(left, right, offset, times, args)
+    else:
+        failures = 0
+        found, shared, usable = scan_chessboard(left, right, offset, times,
+                                                tuple(args.pattern_size), args.still, args.workers)
+        for label in ("left", "right"):
+            cells = coverage_cells(found[label])
+            level = "pass" if cells >= MIN_COVER_CELLS else "warn" if found[label] else "fail"
+            verdict(level, f"{label}: board found in {len(found[label])}/{len(times)} samples",
+                    f"corners reach {cells}/9 cells of a 3x3 grid")
+            if found[label] and cells < MIN_COVER_CELLS:
+                verdict("info", "For intrinsics, also move the board to the corners and edges of this view.")
+            if level == "fail":
+                failures += 1
+        speeds = [s for _, s in shared if np.isfinite(s)]
+        level = "pass" if usable >= MIN_POSES_OK else "warn" if usable >= MIN_POSES_WARN else "fail"
+        verdict(level, f"both views at once: {len(shared)} samples, {usable} distinct still poses",
+                f"board speed median {np.median(speeds):.0f} px/s at 1080p (still = under {args.still:g})"
+                if speeds else "no shared detection")
+        if level != "pass":
+            verdict("info", "Hold the board still for 1-2 s per pose, in 8-12 different orientations.")
+        if level == "fail":
+            failures += 1
+    verdict("info", f"board scan took {perf_counter() - started:.1f} s")
     return failures
 
 
@@ -479,38 +563,7 @@ def check_shot(args):
         if level == "fail":
             failures += 1
 
-    # 只扫两路都在录的时段 / scan only while both cameras are recording
-    limit = min(args.limit, metas["left"]["duration"], metas["right"]["duration"] + offset)
-    if args.board == "none":
-        rule("4. Board / 标定板")
-        verdict("info", "skipped (--board none, e.g. a play recording)")
-    elif args.board == "chessboard":
-        cols, rows_ = args.pattern_size
-        rule(f"4. Chessboard {cols}x{rows_} / 棋盘格（每 {args.every:g} 秒抽样，前 {limit:.0f} 秒）")
-        found, shared, usable = scan_chessboard(left, right, offset, args.every, limit,
-                                                tuple(args.pattern_size), args.still)
-        samples = max(int((limit - 0.5 - max(offset, 0.0)) / args.every) + 1, 1)
-        for label in ("left", "right"):
-            cells = coverage_cells(found[label])
-            level = "pass" if cells >= MIN_COVER_CELLS else "warn" if found[label] else "fail"
-            verdict(level, f"{label}: board found in {len(found[label])}/{samples} samples",
-                    f"corners reach {cells}/9 cells of a 3x3 grid")
-            if found[label] and cells < MIN_COVER_CELLS:
-                verdict("info", "For intrinsics, also move the board to the corners and edges of this view.")
-            if level == "fail":
-                failures += 1
-        speeds = [s for _, s in shared if np.isfinite(s)]
-        level = "pass" if usable >= MIN_POSES_OK else "warn" if usable >= MIN_POSES_WARN else "fail"
-        verdict(level, f"both views at once: {len(shared)} samples, {usable} distinct still poses",
-                f"board speed median {np.median(speeds):.0f} px/s at 1080p (still = under {args.still:g})"
-                if speeds else "no shared detection")
-        if level != "pass":
-            verdict("info", "Hold the board still for 1-2 s per pose, in 8-12 different orientations.")
-        if level == "fail":
-            failures += 1
-    else:
-        rule(f"4. ChArUco board / 标定板（每 {args.every:g} 秒抽样，前 {args.limit:g} 秒）")
-        failures += charuco_section(left, right, offset, args)
+    failures += board_section(left, right, offset, metas, args)
 
     if args.pose_frames:
         rule(f"5. Pose detection / 部位检测率（{args.pose_frames} 帧，两视角取同一时段）")
@@ -784,10 +837,13 @@ def main():
                       help="chessboard inner corners (default 9 6)")
     shot.add_argument("--still", type=float, default=30.0,
                       help="board counts as still below this speed, 1080p px/s (default 30)")
-    shot.add_argument("--every", type=float, default=1.0,
-                      help="board sampling interval in seconds (default 1)")
-    shot.add_argument("--limit", type=float, default=90.0,
-                      help="only scan the first N seconds for the board (default 90)")
+    shot.add_argument("--every", type=float, default=0.5,
+                      help="board sampling interval in seconds (default 0.5)")
+    shot.add_argument("--limit", type=float,
+                      help="stop board sampling at N seconds on the left video (default: full overlap)")
+    shot.add_argument("--workers", type=int, default=DEFAULT_WORKERS,
+                      help=f"parallel board workers (default {DEFAULT_WORKERS}, 1 for serial, "
+                           "at most 2 for ChArUco)")
     shot.add_argument("--max-scale", type=int, default=3,
                       help="ChArUco only: largest upscale factor (default 3)")
     shot.add_argument("--max-offset", type=float, default=30.0)
@@ -834,6 +890,13 @@ def main():
     calib.set_defaults(func=check_calib)
 
     args = parser.parse_args()
+    if args.command == "shot":
+        if not np.isfinite(args.every) or args.every <= 0:
+            parser.error("--every must be a positive, finite number")
+        if args.limit is not None and (not np.isfinite(args.limit) or args.limit <= 0):
+            parser.error("--limit must be a positive, finite number")
+        if args.workers < 1:
+            parser.error("--workers must be at least 1")
     if args.command == "shot" and args.pose_frames and args.playing_hand is None:
         parser.error("--pose-frames needs --playing-hand left|right (check the video; it can change by player)")
     if args.command == "moved" and len(args.clips) < 2:

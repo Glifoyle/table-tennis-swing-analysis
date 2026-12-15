@@ -28,8 +28,41 @@ only when every check passes.
       A3 board: print at actual size, mount it flat on a rigid sheet, measure the
       squares and use the measured size. The old 5 × 7 ChArUco design fails beyond
       about 4 m even at A3.
-- [ ] 发球机设定（旋转、速度、频率）记在纸上，每换一次条件就记一次
-      Write down the ball-machine settings each time they change
+- [ ] 发球机设定（旋转、速度、频率）记在纸上，每换一次条件就记一次，见第 0b 节
+      Write down the ball-machine settings each time they change (section 0b)
+
+## 0b. 发球机 / Ball machine
+
+所有被试都用同一组设置，个人之间的比较才有共同基准。设置一旦定下，整个系列都不改。
+Every player gets the same settings, so players can be compared. Once chosen, keep them for the whole series.
+
+- [ ] **球**：40 mm 的 40+ 标准球，机器不附带。一次至少装 15 个，准备约 100 个。
+      Balls: 40 mm "40+" balls (not included). At least 15 per load; about 100 covers one block.
+- [ ] **位置**：发球机放在对面端线。在台面上用胶带贴出它的位置，并拍下面板照片，下次照着摆。
+      不要挡住 iPhone 看球员的视线。对面不站人（YOLO 可能把对面的人当成目标），遥控器在画面外操作。
+      Place it at the far end line, tape its outline on the table and photograph the panel.
+      It must not block the iPhone's view of the player. Nobody stands on the far side; use the remote out of frame.
+- [ ] **第一次用时先试机（不录正式数据）**：面板档位没有物理单位，先测出实际值。
+      First session only: measure what the dial settings actually do.
+  - 发球间隔：录一段声音，量发射声之间的时间 / interval: record audio and measure the gap between launches
+  - 落点：摆动调到 0，发 20 个球，看台面落点散开多大 / landing spread: swing 0, 20 balls
+  - 定档位：请固定的那位球员和一位初学者各打十几个球。初学者成功率约一半以上、熟练者明显更轻松的档位就用它。
+    Choose the setting where a beginner returns about half or more and an experienced player finds it clearly easier.
+- [ ] 记录：旋转、速度、频率、摆动的档位，发球间隔和落点的实测值 / record the dial settings and the measured interval and spread
+
+**每块 / Each block**：20 球录成一个视频（和同意书"20 球 × 2 セット"一致），记在 `make_session_forms.py` 生成的打球記録上。开头拍手，报出被试编号和第几块，例如"S03、第 2 块"。
+旁边有人逐球记"○ / ×"（○ = 打进表头写的目标区域，发球机失误记"－"）。失败的挥拍不删；之后看视频，用另一种颜色在 × 旁边补 T（上台但不在目标区）/ N（下网）/ A（出界）。偶尔的空挥画 ×，备注里写明，不进入动作分析。
+One block = 20 balls = one clip (as in the consent form), recorded on the sheet from `make_session_forms.py`. Clap and say the player ID and block number. Someone marks each ball
+○ / × (○ = into the target area written on the sheet; "－" = machine fault). Keep failed swings; later, from the video, add T / N / A next to each × (note the rare whiff in the remarks) in another colour.
+
+**固定来的那位球员**：每次拍摄的开头、结尾各打一块，用来看同一个人跨天的波动。
+The player who comes every session does one block at the start and one at the end, to measure day-to-day variation.
+
+**同步**：发射声每隔一个发球间隔就重复一次，音频互相关可能锁到相隔整数个间隔的错误峰值上。
+每段开头的拍手不能省，同步结果要落在拍手附近。反过来，两台相机都录到了每一声发射，可以用来检查整段同步有没有漂移。
+Sync: launch sounds repeat at the ball interval, so audio cross-correlation can lock onto a peak a whole
+number of intervals off. Keep the clap and check that the offset matches it. The launch sounds,
+heard by both cameras, can then show whether sync drifts during the clip.
 
 ## 1. 拍摄顺序 / Shooting order
 
@@ -43,6 +76,10 @@ only when every check passes.
      low poses near the floor, facing between the two cameras. 3D error is
      smallest where the board has been (26 Nov: the board stayed at one spot
      beside the court, and ankle error was 2–3 times the hip error).
+   - 用发球机时站位基本固定：试机后在球员双脚中间贴胶带 P，板子按走位图在 P 和周围 4 个点走。
+     12/8 体育馆、机位不变时用 `analysis_outputs/walk_guide_20261210/walk_guide.pdf`；场地或机位变了要重新生成。
+     With the ball machine the stance is nearly fixed: tape P between the player's feet after the trial
+     balls and follow the walk guide around P. Regenerate the guide if the venue or camera positions change.
    - 用 A3 板时姿态要多：**20–30 个**。板子小，每个姿态的信息少，靠数量补
      （模拟：A3 板 40 个姿态 ≈ 大板 12 个；25 个时外参带来的三维误差中位数 0.4 mm，
      远小于关键点本身约 1 cm 的误差）。板子的**位置**比大小重要得多。
@@ -60,8 +97,8 @@ only when every check passes.
    - [ ] 当场回放，逐段确认三点清楚、无重叠。记录匿名编号、持拍侧、机位、文件名、姿势、轮次和稳定段时间；遮挡或跳过如实标记。仅在本人愿意时补拍。
    - [ ] 回去后取每段稳定区间的中间帧，先在**不显示模型点**的原图上手工点同侧肩、肘、腕，以肘为顶点，按原图像素算夹角；再和模型在同一帧的二维角作差。按姿势列两轮的差值、缺测数和遮挡情况。没有手工参照时只报告可见性和静态波动。
    - 结果只描述该机位下静态二维读数与人工标注的一致程度。口令不是实测真值，静态差值不能外推到高速挥拍或三维关节角。
-5. **打球**：每一块开始前拍手，并对镜头报出条件（或举牌），例如"下旋、第 2 块"。
-   Play: clap and announce the condition at the start of each block.
+5. **打球**：每一块开始前拍手，并对镜头报出条件（或举牌），例如"下旋、第 2 块"。用发球机时按第 0b 节。
+   Play: clap and announce the condition at the start of each block. With the ball machine, follow section 0b.
 
 ## 2. 导出原件 / Export the originals
 
@@ -82,7 +119,8 @@ With the A3 board, add `--pattern-size 7 4` to the `shot` and `cover` board chec
 
 ```bash
 cd <项目根目录>
-# 标定那一对（约 1 分钟）/ the calibration pair (about 1 min)
+# 标定对默认每 0.5 秒并行检查整个重叠时段 / full overlap, sampled every 0.5 s in parallel
+# 快速检查可加 --limit 90 --every 1 / optional quick scan through 90 s of the left video
 python tools/qa/check_shot.py shot <左_标定.MOV> <右_标定.MOV> --fps 120
 
 # 打球那一对，持拍手按实际填（约 2 分钟）/ a play pair; set the real playing hand

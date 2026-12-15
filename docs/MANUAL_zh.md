@@ -36,6 +36,7 @@ export PATH=/opt/homebrew/bin:$PATH   # 让脚本找得到 ffmpeg、ffprobe
 | 3D | `tools/calibration/convert_keypoints_for_3d.py` | 把 2D 结果换成三角化的输入格式 |
 | 3D | `tools/calibration/triangulate_pose_3d.py` | 两视角三角化，输出每个关键点的 3D 坐标 |
 | 分析 | `tools/analysis/swing_phases.py` | 按手腕速度切出每一拍的 T1–T4，算阶段时长，出图 |
+| 击球 | `tools/analysis/hit_events.py` | 用 `contact_tracking.py` 找转折并检查球拍距离，用 `hit_audio.py` 核对声音，生成复核页 |
 | 分析 | `tools/analysis/annotate_elbow.py` | 人工标注肩、肘、腕，和模型的肘角对比 |
 | 分析 | `tools/compare_motion.py` | 切出每次挥拍，DTW 两两比较，SOM 可视化 |
 | 辅助 | `compare_video_cycles.py` | 两段视频截取后并排播放，用来目视对比 |
@@ -78,8 +79,15 @@ mkdir -p $O
 
 ```bash
 python tools/qa/check_shot.py shot $L/IMG_1796.MOV $R/IMG_2254.MOV --fps 240 --pattern-size 7 4
-python tools/qa/check_shot.py shot $L/IMG_1799.MOV $R/IMG_2257.MOV --fps 240 --pattern-size 7 4
+python tools/qa/check_shot.py shot $L/IMG_1799.MOV $R/IMG_2257.MOV --fps 240 --board none
 ```
+
+`shot` 默认从两路视频开始重叠后的第 0.5 秒起，每 0.5 秒检查一次标定板，直到重叠时段结束。
+现场快速复查可加 `--limit 90 --every 1`，只采样到左视频第 90 秒。打球视频用 `--board none` 跳过标定板检查。
+
+棋盘格检测默认使用一半逻辑核心（最少 1 个、最多 6 个进程），用 `--workers 1` 可切回串行。
+每帧检测前固定 OpenCV 随机种子，再按时间顺序筛选静止姿态，避免进程分配影响结果。
+第 4 项会显示抽样数、左视频的首末抽样时刻、进程数和标定板扫描耗时。
 
 **产出**：第 1 项是元数据（分辨率、帧率），第 2 项 `Audio sync` 给出两种方法的偏移，
 第 4 项是标定板检出情况。12/8 标定对的 Δ 是 `−7.970 s`，1799/2257 是 `+2.605 s`。
@@ -227,6 +235,51 @@ python tools/analysis/swing_phases.py $O/IMG_2257/raw_keypoints.csv --video $R/I
 12/8 的 IMG_2257 找出 11 拍合格的挥拍。按持拍手腕的速度找出每一拍的 T1–T4（引拍最快、引拍结束、击球附近、随挥结束），输出 `strokes.csv`
 和图（PNG、SVG）。几段视频可以一起放进去，`--labels` 给每段起名。`--hand` 按球员的持拍手选。
 `--fps` 要和视频一致。
+
+### 击球声与视觉转折
+
+同一段侧拍原片和逐帧关键点表就能运行。以下命令在第 7 节的分期示例之后执行，若没有分期表可去掉 `--strokes`。请使用新的输出目录。
+
+```bash
+H=analysis_outputs/hits_2257
+python tools/analysis/hit_events.py "$O/IMG_2257/raw_keypoints.csv" \
+  --video "$R/IMG_2257.MOV" --strokes "$O/phases/strokes.csv" --clips --outdir "$H"
+open "$H/review.html"
+```
+
+1. **找转折。** 视觉候选由拍面附近的球路转折决定。T3 表示手腕前向速度峰，只供对照。导出的 `frame_idx` 从 1 开始。
+2. **看球是否先近后远。** 在转折前后约 40 ms 内，只用球和拍面同帧可见的二维中心距离。取转折附近约 10 ms 内的最小值，要求它不超过 2.25 个球直径。在转折与最近点两者之前、两者之后各至少有 2 次观测，两侧距离中位数都要比最小值大至少 0.15 个球直径。任一侧缺测会提示复核。
+3. **找声峰。** 保留音视频起点差，以 48 kHz 单声道解码，做 1500 Hz 三阶高通滤波。每 1 ms 求一次均方根，在转折前后各 100 ms 中取最强的一格，以格中心计时。峰值至少高于窗口中位数 10 dB 才参与核对。相距至少 15 ms 又相差不足 3 dB 的竞争峰和多个候选共用的峰都不用于校正。
+4. **校正时差。** 每个清晰声峰的延迟为 `1000 × (声峰秒数 − 转折秒数)`。本片至少有 4 个独立清晰峰，且至少三分之二的延迟落在中位数附近的容差内，才自动采用该中位数。默认容差为 `min(1000 / fps, 10)` 毫秒。若有独立标定，用 `--audio-offset-ms` 指定声音延迟，正数表示声音晚，负数表示声音早。用 `--audio-tolerance-ms` 调整容差。没有可用音轨或校正不稳时继续保留所有视觉候选。
+5. **人工确认。** 网页里的校正后残差为延迟减去本片偏移。即使残差小，也要排查球台和旁人发出的声音。自动偏移与残差使用同一批候选，无法据此推断击球识别精度或漏检率。在 `review.csv` 中核对并修正帧号，确认改为 `confirmed`，排除改为 `rejected`，不确定保留 `candidate`。保留同目录 `timeline.csv`，再按人工结果对齐。
+
+```bash
+python tools/analysis/hit_events.py "$O/IMG_2257/raw_keypoints.csv" \
+  --video "$R/IMG_2257.MOV" --review "$H/review.csv" --outdir "${H}_confirmed"
+```
+
+以上阈值是实验默认值。新的拍摄场次需要单独核对。原速音频嵌在本机复核页中，`--no-audio` 可关闭音频处理。
+
+### 给参与者的结果单
+
+招募传单答应给参与者"用自己的挥拍做的图 1、图 2"。每人一张 A4，只放本人的数据，不和别人比较。
+用 iPhone（侧面）视频，每块一段：
+
+```bash
+S=S03; F=analysis_outputs/feedback/$S
+python mediapipe_main.py $R/IMG_xxxx.MOV --no-display --output-dir $F/block1
+python mediapipe_main.py $R/IMG_yyyy.MOV --no-display --output-dir $F/block2
+python tools/analysis/swing_phases.py $F/block1/raw_keypoints.csv $F/block2/raw_keypoints.csv \
+    --video $R/IMG_xxxx.MOV $R/IMG_yyyy.MOV --labels 1回目 2回目 --fps 240 --hand right --preset paper \
+    --face-cover presentation_assets/stickers/naiwa_square_front.png \
+    --face-cover-34 presentation_assets/stickers/naiwa_square_34_left.png \
+    --face-cover-side presentation_assets/stickers/naiwa_square_side_left.png --outdir $F
+python tools/analysis/make_feedback_sheet.py $F --id $S --date 2026-12-10
+```
+
+**产出**：`$F/結果シート_S03.pdf`（1 球的 T1–T4 画面和手腕速度、全部球重叠的平均曲线、4 个指标的均值 ± SD）。
+打印前先看 `$F/events_*.jpg`，确认 T1–T4 落在对的位置，再看图 1 里脸有没有被贴纸完全挡住。
+左手持拍的人改 `--hand left`。姓名不印在 PDF 上，打印后手写。
 
 ### 挥拍比较（DTW + SOM）
 

@@ -73,5 +73,6 @@ presentation_assets/build_deck_30.js
 presentation_assets/build_deck_60.js
 presentation_assets/handout/
 tools/recruit/
+/tools/qa/make_session_forms.py
 
 # ===== End of GitIgnore Brigade =====

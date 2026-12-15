@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>乒乓球动作分析 · 项目地图</title>
+<title>乒乓球动作分析 · 项目检索地图</title>
 <style>
 *{box-sizing:border-box}
 body{margin:auto;max-width:1140px;padding:4vh 4%;background:#f6f7f3;color:#203633;font:15px/1.6 system-ui,sans-serif}
@@ -38,15 +38,69 @@ summary{cursor:pointer;color:#126354}details{margin-top:16px}
 aside .row{margin:12px 0}
 aside{overflow-wrap:anywhere}
 @media(max-width:760px){main{display:flex;flex-direction:column;gap:14px}section,aside{width:100%}aside{position:static;padding:16px}ul ul{padding-left:18px}.node{padding:8px 10px}.node span:last-child{max-width:65px}input{width:100%}}
+[hidden]{display:none!important}
+header{padding-bottom:20px;border-bottom:1px solid #cfddd5}
+header small{letter-spacing:.06em;color:#256959;font-weight:600}
+header input{width:min(100%,405px)}
+#tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+#tasks button{padding:17px 19px 20px;display:flex;flex-direction:column;text-align:left;gap:5px;border-radius:14px;box-shadow:0 2px 3px #26453e05}
+#tasks button:hover{background:#f5fcf8;border-color:#317460}
+#tasks button>span{display:flex;justify-content:space-between;width:100%;align-items:center;margin-bottom:5px;color:#216a60}
+#tasks b{font-size:13px;font-weight:600}
+#tasks strong{font-size:17px;letter-spacing:-.015em;font-weight:650}
+#tasks button:nth-child(n+4):nth-child(-n+6)>span{color:#934a1d}
+#tasks button:nth-child(n+7)>span{color:#415e97}
+#quick{margin:17px 0 22px}
+#quick button{border-radius:25px;color:#285c54}
+#quick small{margin-right:5px}
+nav{margin-top:0}nav button{padding:7px 11px}
+nav button:first-child{color:#1d6658;background:transparent}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #b56a22;outline-offset:2px}
+.node span:first-child{min-width:0;overflow-wrap:anywhere}
+.node span:last-child{max-width:32%;text-align:right}
+.node[aria-pressed=false] span:last-child{color:#536c66}
+.hint{margin:0 0 9px}
+aside .row a{font-size:14px;margin-right:10px}
+aside details{margin:14px 0}
+aside details>code{display:block;margin:4px 0 8px;background:#f2f6f3;padding:9px;border-radius:6px;white-space:pre-wrap;user-select:all}
+aside details>small{display:block;margin:7px 0}
+aside .row button{white-space:normal;overflow-wrap:anywhere;text-align:left}
+.mobile{display:none}
+@media(max-width:950px){#tasks{grid-template-columns:repeat(2,minmax(0,1fr))}header input{width:100%}}
+@media(max-width:760px){.mobile{display:block}aside{scroll-margin-top:12px}body{padding-top:22px}nav{gap:5px}nav button{padding:6px 9px}#quick{margin:14px 0}.node{gap:5px}}
+@media(max-width:580px){#tasks{grid-template-columns:1fr;gap:9px}#tasks button{padding:13px 15px;gap:2px}#tasks button>span{margin:0}}
+#quick .lookup{background:#e4efea;border-color:#c2dbd2;color:#145b51;font-weight:600}
+#quick .lookup[aria-pressed=true]{background:#145b51;color:white}
+aside .tabs{gap:5px}
+aside .tabs button{padding:6px 8px}
+.notice{padding:10px 12px;border-radius:8px;background:#fff3df;color:#82420c;font-size:13px}
+.reference{margin:16px 0 22px}
+.reference article,.reference details{margin:0;border-bottom:1px solid #dce4de;padding:15px 0}
+.reference h3{font-size:16px;margin:0}
+.reference p{font-size:14px;margin:7px 0 0}
+.reference article .equation{display:block;white-space:pre-wrap;background:#edf5f1;color:#144f48;font:16px/1.65 Cambria,"Times New Roman",serif;padding:10px 12px;border-radius:8px;margin:9px 0}
+.reference article .example{border-left:2px solid #b5c8db;padding-left:10px;color:#37587c}
+.reference summary code{font-size:14px;font-weight:600}
+.reference summary small{float:right;font-size:12px;font-variant-numeric:tabular-nums;margin:2px 0 0 8px}
+.reference summary span{display:block;font-size:14px;color:#203633;margin:3px 0 0 17px}
+.reference .row{margin:8px 0 0}
+.reference .row button{color:#116257;padding:4px 8px}
+.reference .found{padding:12px;margin:9px 0;background:#f5f9f6;border:1px solid #a6cbbf;border-radius:10px}
+.reference .source{display:block;margin:16px 0 0;font-size:13px}
+.reference details[open] summary{margin-bottom:10px}
+.reference details>code{background:#eaf0f4;color:#264b66}
+@media(min-width:761px){aside{max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:auto}}
 </style>
-<header><div><small>乒乓球动作分析　/　代码导览</small><h1>从一段视频到一次挥拍</h1></div>
-<input type="search" aria-label="搜索项目" placeholder="中日文搜索，如 重心、打球時点、DTW"></header>
-<nav aria-label="查看路线"></nav>
-<main>
-<section><p class="hint" id="hint"></p><ul id="tree"></ul></section>
+<header><div><small>乒乓球动作分析　/　项目检索地图</small><h1>从一段视频到一次挥拍</h1></div>
+<input type="search" aria-label="搜索项目" placeholder="搜任务、公式、函数名或日语，如 T3、detect"></header>
+<div id="quick" class="row"><small>常见问题</small></div>
+<div id="home"><div id="tasks" role="group" aria-label="按任务选择路线"></div></div>
+<nav aria-label="查看路线" hidden></nav>
+<main hidden>
+<section><p class="hint" id="hint" role="status"></p><ul id="tree"></ul></section>
 <aside aria-live="polite"></aside>
 </main>
-<footer>2026-12-08 工作区快照 · 线条含义见各路线说明 · <a href="MANUAL_zh.md">命令行手册</a>　<a href="../tools/qa/FIELD_CHECKLIST.md">拍摄清单</a>　<a href="../tools/calibration/README.md">标定说明</a></footer>
+<footer>2026-12-15 工作区快照 · 支持中日文和多词检索。函数行号以本次快照为准　<a href="../README.md">新功能说明</a>　<a href="MANUAL_zh.md">命令行手册</a>　<a href="../tools/qa/FIELD_CHECKLIST.md">拍摄清单</a>　<a href="../tools/calibration/README.md">标定说明</a></footer>
 <script>
 const entries = {}
 function add(id, title, file, input, output, note, symbols = '') {
@@ -54,40 +108,61 @@ function add(id, title, file, input, output, note, symbols = '') {
 }
 const cal = 'tools/calibration/'
 const ana = 'tools/analysis/'
-add('main','读取视频，逐帧找人','mediapipe_main.py','视频 + yolov8n.pt','raw_keypoints.csv、keypoint_detection_summary.csv、trace_events.csv','从 main 第 327 行开始。YOLO 找人，ByteTrack 分配 ID。主循环负责选人、处理目标和写表。跟丢人时清空轨迹与手臂历史，没检测到人也写一行。','main · model.track · stable_threshold · arm_side · update_detection_stats')
-add('raw','每帧的身体坐标','raw_keypoints.csv','主程序写入，每帧一行','可分别用于分期、动作比较、清洗和双机转换','先记住这张表。想查某一帧的手腕，先看 frame_idx、target_id 和 right_wrist_valid，再看 right_wrist_x、right_wrist_y。默认目录是 analysis_outputs，可用 --output-dir 指定。','right_wrist_visibility · target_locked · pose_valid')
+add('main','读取视频，逐帧找人','mediapipe_main.py','视频 + yolov8n.pt','raw_keypoints.csv、keypoint_detection_summary.csv、trace_events.csv','从 main 开始。YOLO 找人，ByteTrack 分配 ID。主循环负责选人、处理目标和写表。跟丢人时清空轨迹与手臂历史，没检测到人也写一行。','main · model.track · stable_threshold · arm_side · update_detection_stats')
+add('raw','逐帧坐标表，按原片帧号查关节','raw_keypoints.csv','主程序写入，每帧一行','可分别用于分期、动作比较、清洗和双机转换','这里 frame_idx 从 1 开始，逐帧对应原片。pose_final 下的同名表每四帧采一次，不能混用。想查某一帧的手腕，先看 frame_idx、target_id 和 right_wrist_valid，再看 right_wrist_x、right_wrist_y。默认目录是 analysis_outputs，可用 --output-dir 指定。','right_wrist_visibility · target_locked · pose_valid')
 add('select','画面里跟着谁？','target_selector.py','每个人的跟踪 ID、连续出现次数','锁定的 target_id 或空值','主程序把门槛设为 5 帧。未锁定时选连续出现次数最多且达到门槛的人。想查选错人、换人或丢失，再回主循环看重置逻辑。','select_stable_target_fast · candidate_counter')
-add('person','把一个人变成一行坐标','person_processor.py','原帧、目标框、姿态模型、历史轨迹','一行关键点数据和预览画面','从第 400 行读。先裁剪目标，再估计姿态，把局部坐标换回原画面。第 483 行填表，随后才处理预览轨迹。查 CSV 数值看填表逻辑，查画面抖动看后半段。','process_target_person · _expanded_crop · _fill_keypoint_row · _extract_arm_points · make_empty_keypoint_row')
+add('person','把一个人变成一行坐标','person_processor.py','原帧、目标框、姿态模型、历史轨迹','一行关键点数据和预览画面','从 process_target_person 开始。先裁剪目标，再估计姿态，把局部坐标换回原画面。用 _fill_keypoint_row 填表，随后才处理预览轨迹。查 CSV 数值看填表逻辑，查画面抖动看后半段。','process_target_person · _expanded_crop · _fill_keypoint_row · _extract_arm_points · make_empty_keypoint_row')
 add('pose','识别肩、肘、腕等身体点','pose_estimator.py','裁剪出的单人图像','MediaPipe Pose 的姿态结果','主程序创建 PoseEstimator，再交给目标处理函数。后者调用 estimate。想看模型配置，从构造函数读起。','PoseEstimator · __init__ · estimate · draw')
 add('motion','怎么算重心、画轨迹？','motion.py','身体关键点、图像尺寸','估计的二维重心、质量覆盖率和轨迹绘制','按身体各段的质量比例加权。目标处理模块负责调用重心计算和跳变检查，主循环负责调用轨迹绘制。','get_center_of_mass_details · is_valid_jump · draw_trajectory')
 add('post','补短缺口，减少抖动','postprocess_keypoints.py','raw_keypoints.csv','filtered_keypoints.csv、keypoints_before_after.png','独立运行时插值并用 Savitzky–Golay 滤波。挥拍分期也会直接借用这里的两个函数，所以可以从原始表直接做分期。','interpolate_short_gaps · smooth_finite_segments · process_columns')
 add('norm','换成身体自身的坐标','normalize_keypoints.py','filtered_keypoints.csv','normalized_keypoints.csv','默认以重心为原点，用躯干长度作单位。想查身体大小、画面位置对坐标的影响，从这里看。','normalized_row · normalized_point')
-add('phase','一拍从哪里开始、何时结束？',ana+'swing_phases.py','raw_keypoints.csv，可另传原视频','strokes.csv 逐拍记录、summary.csv 分段汇总、多段时 comparison.csv','从 analyse 追到 detect。按手腕二维速度找 T1 引拍最快、T2 转向、T3 前挥最快、T4 前挥速度降至零。T3 用来近似击球附近的时刻，实际触球帧还要看视频。','analyse · track · forward_direction · detect · event_sheet')
+add('phase','一拍从哪里开始、何时结束？',ana+'swing_phases.py','raw_keypoints.csv，可另传原视频','strokes.csv 逐拍记录、summary.csv 分段汇总、多段时 comparison.csv','这里的 strokes.csv 用从 0 开始的帧下标。--fps 默认 60，请匹配实际输入。--lang zh 输出中文图。按手腕二维速度找 T1 引拍最快、T2 转向、T3 前挥最快、T4 前挥速度降至零。T3 用来近似击球附近的时刻，实际触球帧还要看视频。','analyse · track · forward_direction · detect · event_sheet')
 add('fig','画分期图和讲解图',ana+'figures.py','分期脚本传入的分析结果，讲解图还用视频','时间轴、相位归一化曲线、阶段时长、变异系数和单拍图','改颜色、图例、遮脸和排版看这里。事件帧由分期脚本计算。人工核对肘角时也会调用这里的 Bland–Altman 绘图函数。','timeline · normalized · durations · variability · stroke_explainer · bland_altman')
 add('elbow','人工核对肘角',ana+'annotate_elbow.py','原视频 + strokes.csv，比较时再读 raw_keypoints.csv','annotations.csv、肘角 comparison.csv、Bland–Altman 图','按 T2、T3 取帧，手点肩肘腕，与模型估计对照。这里的 comparison.csv 记录人工与模型差异，分期目录下同名表记录视频段间差异。','cmd_extract · cmd_click · cmd_compare')
-add('compare','两次挥拍有多像？','tools/compare_motion.py','每名受试者一份原始关键点 CSV','DTW 距离矩阵图 dtw_matrix.png、SOM 图 som_components.png','自己按右手腕速度峰值截固定窗口，再比较动作曲线。它和 T1–T4 分期都能直接读 raw_keypoints.csv，两者切拍方法不同。','segment_swings · dtw_distance · dtw_matrix · plot_som')
-add('qa','现场检查拍摄质量','tools/qa/check_shot.py','标定或动作视频、标定参数','同步、亮度、机位移动、覆盖范围和标定检查结果','拍摄时先看 shot。怀疑三脚架移位看 moved，检查标定板覆盖看 cover，检查 stereo.json 看 calib。','shot · moved · cover · calib')
+add('compare','用 DTW 比较曲线，按帧做 SOM','tools/compare_motion.py','每名受试者一份原始关键点 CSV','DTW 距离矩阵图 dtw_matrix.png、SOM 图 som_components.png','自己按右手腕速度峰值截固定窗口，再比较动作曲线。它和 T1–T4 分期都能直接读 raw_keypoints.csv，两者切拍方法不同。','segment_swings · dtw_distance · dtw_matrix · plot_som')
+add('qa','现场检查拍摄质量','tools/qa/check_shot.py','标定或动作视频、标定参数','同步、亮度、机位移动、覆盖范围和标定检查结果','shot 默认每 0.5 秒并行扫描整个重叠时段的棋盘格。用 --workers 控制并行数，--limit 限制时长。--fps 默认 60，按实际设置。打球片用 --board none。怀疑三脚架移位看 moved，检查标定板覆盖看 cover，检查 stereo.json 看 calib。','shot · moved · cover · calib · --every · --workers · --pose-frames · --playing-hand')
 add('sync','对齐两台相机的时间',cal+'sync_video_audio.py','同一段拍摄的左右视频','时间差和并排预览视频','可由音频估计或传入 --offset。标定录像和打球录像各自求时间差，三角化用打球那一段的值。','estimate_offset · export_preview')
 add('pairs','挑选清晰的棋盘格帧对',cal+'select_chessboard_pairs.py','标定用同步预览和时间差','pairs.json','寻找棋盘格静止且姿态有变化的时刻，供标定脚本回到两份原片取帧。','corners · distance')
 add('cal','算出两台相机的位置关系',cal+'calibrate_stereo.py','左右标定原片、帧对、板型与尺寸','stereo.json','计算相机内参、畸变和两机相对位姿。普通棋盘格与 ChArUco 使用不同的检测逻辑。','calibrate · read_corners')
 add('convert','给左右坐标加时间戳',cal+'convert_keypoints_for_3d.py','每侧 raw_keypoints.csv + 对应原视频，可提供 stereo.json','每侧一份带 source_time_s 的 *_2d.csv','用 ffprobe 读取时间戳，按需缩放到标定分辨率。左右各跑一次，重心属于推算量，转换时只取带可见度的点。','frame_times · source_frame_0based')
-add('fix','机位转了一点，修正标定',cal+'correct_camera_motion.py','stereo.json + 左右标定原片 + 左右打球原片','这一对打球片专用的 stereo_L_R.json','check_shot moved 不是 PASS 时用。用背景求相机的转动和焦距变化，再改写外参。残差中位数小于 2 px 才写出文件，更大说明相机平移了，只能重拍标定。每对打球片跑一次。','median_background · match_backgrounds · fit_rotation')
-add('tri','从两个视角还原 3D',cal+'triangulate_pose_3d.py','左右 *_2d.csv + stereo.json + 动作视频时间差','三维坐标与重投影误差等质量信息','按时间配对，再三角化。--offset 取左侧时间减右侧时间，匹配不佳先看 pair_rows。','pair_rows · read_observations · reprojection_error')
+add('fix','机位转了一点，修正标定',cal+'correct_camera_motion.py','stereo.json + 左右标定原片 + 左右打球原片','这一对打球片专用的 stereo_L_R.json','check_shot moved 不是 PASS 时用。用背景求相机的转动和焦距变化，再改写外参。残差中位数小于 2 px 才写出文件，达到 2 px 说明修正不足，可能有平移，需重新检查标定。每对打球片跑一次。','median_background · match_backgrounds · fit_rotation')
+add('tri','从两个视角还原 3D',cal+'triangulate_pose_3d.py','左右 *_2d.csv + stereo.json + 动作视频时间差','逐帧逐点的 x_m、y_m、z_m、两侧重投影误差及 status','no_time_match 查时间，missing_2d 查双侧检测，reprojection_error 查机位、同步和关节点。默认误差上限 8 px。240 fps 可按手册设 --time-tolerance-ms 2.5。--offset 取左侧时间减右侧时间，匹配不佳先看 pair_rows。','pair_rows · read_observations · reprojection_error')
 add('summary','检查双视角试验表的缺口',cal+'summarize_pose_2d.py','含 pair_time_s、source_time_s、track_id 的试验 CSV','各点检出率与缺口统计','当前转换脚本输出缺少 pair_time_s，无法直接接这里。单机检出率可看主程序写的 keypoint_detection_summary.csv。','summarize')
 add('video','把两段视频并排看','compare_video_cycles.py','两个视频片段','并排对比视频','用 FFmpeg 截取并拼接，适合直接目视比较。参数示例见根目录 README。','build_command')
-add('board','打印普通棋盘格','tools/qa/make_chessboard_pdf.py','棋盘格规格','棋盘格 PDF','拍摄标定素材前使用。')
+add('board','打印普通棋盘格','tools/qa/make_chessboard_pdf.py','棋盘格规格','棋盘格 PDF','默认 A3 纸上画 8 × 5 格，对应 7 × 4 个内角点。按原尺寸打印后实测格边。检查和标定时记得传 --pattern-size 7 4，大板 9 × 6 的参数不能照搬。','--squares · --square-mm · --page')
 add('chess','检测普通棋盘格',cal+'check_chessboard_detection.py','棋盘格图像','角点检测结果','选帧、现场检查和标定都会用到这里的检测逻辑。','ChessboardDetector · find_chessboard_sb')
 add('char','生成 ChArUco 板',cal+'generate_charuco_board.py','板型参数','ChArUco 板图','标定与检测共用这里的板型定义。','create_board')
 add('check','检测 ChArUco 板',cal+'check_charuco_detection.py','标定板图像','检测结果','检查图像中的标记和角点。')
 add('frame','从视频抽一帧',cal+'extract_video_frame.py','视频与时间位置','单帧图片','可拿去检查标定板。')
-add('demo','模拟数据演示','motion_analysis_pca_som.py','随机生成的数据','PCA 与 SOM 演示','熟练者和初学者是模拟分组。要看实拍数据的动作比较，找 tools/compare_motion.py。')
+add('demo','模拟数据演示','motion_analysis_pca_som.py','随机生成的数据','PCA 与 SOM 演示','熟练者和初学者是模拟分组。实拍逐帧比较看 compare_motion.py，每拍十项特征看 stroke_som.py。')
 add('hands','摄像头识别手指','test_mediapipe_pose.py','摄像头','手部预览','独立的 MediaPipe Hands 示例。')
 add('traj','轨迹实验','test_mediapipe_pose_traj.py','视频','轨迹演示','独立实验，正式入口见 mediapipe_main.py。')
 add('test','视频姿态实验','test_mediapipe_pose_video.py','视频','姿态预览','独立的 YOLO 和 Pose 示例。')
 add('share','分享时保留的副本','share_20261118/','当时的代码与资料','03_code/ 等子目录','搜索碰到两个同名文件时，优先看根目录和 tools/ 下的现用版本。')
 add('slides','汇报图与讲义','presentation_assets/','汇报材料','图表与 handout/','包含 make_figures.py、make_figures_60.py、make_setup_correct.py、make_condition_fig.py、build_number_sources.py。')
 add('flyer','受试者招募材料','tools/recruit/','招募文案','传单','包含 make_flyer.py 和 make_research_flyer.py。')
-add('out','结果放在哪里？','output/','各次实验','结果与汇报资料','主程序默认写 analysis_outputs/。手册示例用 --output-dir 指定目录。找原片也可看 video_samples/ 和 input/。')
+add('out','分析数据、报告和原片放在哪里？','analysis_outputs/','按日期或原片编号查找','分析表、缓存、复核表和图形','原片在 video_samples/。分析结果默认在 analysis_outputs/，也可用 --output-dir 指定。问卷、汇报材料和部分个人 PDF 在 output/。同名表先看上级目录和列名。')
+
+add('field','开拍前检查机位和记录方法','tools/qa/FIELD_CHECKLIST.md','两台设备、标定板、发球机','现场操作清单和检查命令','标定和打球保持同一录制模式、机位和焦段。每次起录拍手并报编号和组次。写下目标区和发球机档位，再检查持拍侧肩、肘、腕是否在两边都看得见。')
+add('forms','打印问卷和逐球记录表','tools/qa/make_session_forms.py','被试编号、目标区域和发球机设置','output/forms_20261214/ 下的 A4 问卷与打球記録 PDF','一人一张记录表，预留两组各 20 球。--record-only 仅出记录表。--settings 按频率、摆动、上旋、下旋顺序填四个 0–9 档位。表格默认输出目录固定，同名文件可能被覆盖。','questionnaire · record_sheet · CONTROLS · machine_panel')
+add('feeds','没有记录员，回看视频补记每一球','analysis_outputs/review_20261214/round3_review.csv','12/14 第三轮两对视频和出球候选时间','待复核的逐球表，含回看顺序、供球、触拍和回球结果栏','这份本地表按出球时刻定位。每段先看前 20 个候选，另留其余候选。iPad 看落点，iPhone 看动作。当天档位不变，打进对角四分之一台面记 ○。上台但偏离目标记 T，下网 N，出界 A。空挥和发球机失误分开记，遮挡看不清就标待定。候选总数不能直接当作有效球数。')
+add('hits','找球拍触球候选，逐帧确认击球',ana+'hit_events.py','同一原片 + 主程序逐帧 raw_keypoints.csv，可加分期的 strokes.csv','review.html、candidates.csv、review.csv、tracks.csv、timeline.csv、audio_summary.json 和 aligned_candidates.csv','先打开 review.html，对照转折、距离和声音。加 --clips 可看无声慢放、听原速片段。转折相对腕速峰 T3 的时差是 after_peak_ms。人工确认时编辑 review.csv，从 1 开始计帧。音画吻合的候选仍需确认。','--video · --strokes · --label · --ball-px · --hand · --clips · make_events · review_page')
+add('audio','击球声和球路转折对得上吗？',ana+'hit_audio.py','侧拍原片的第一条音轨、视觉转折时间，需要本机 FFmpeg 和 ffprobe','在 candidates.csv 追加 audio_status 和时间差，在 audio_summary.json 记录校正依据','hit_events.py 默认核对声音。每段视频独立估计时间差，正值表示声音晚。matched 表示校正后在容差内。mismatch 提示时差偏大，uncalibrated 表示声峰不足或偏移不稳定。缺音轨、弱声或多个竞争声峰都会保留视觉候选。球台和邻桌也可能发出相似的声音，不能据此自动确认。','--no-audio · --audio-offset-ms · --audio-tolerance-ms · measure_peak · match_peaks · check_audio')
+add('align','用人工确认的击球帧对齐',ana+'hit_events.py','原片 + 逐帧表 + 击球目录的 review.csv 和同目录 timeline.csv','aligned_confirmed.csv，relative_ms 为 0 的行对应确认帧','修改 status，confirmed 确认、rejected 排除、candidate 待定。可修正 frame_idx 或补录漏检的唯一 event。用 --review 重新导出到另一个空目录，默认取前 0.4 秒、后 0.3 秒。不要传 SOM 的 decision 表。','--review · --before · --after · confirmed_events · aligned_rows')
+add('track','球和拍面是怎么找到的？',ana+'contact_tracking.py','手腕附近的图像、球直径，可选专用检测权重','球轨迹、拍面位置和疑似接触事件，返回给 hit_events.py','内部算法。默认用 OpenCV 找白球和红黑拍面，连接相邻检测，再看拍面附近球路有没有转折，核对球与拍面中心是否先近后远。--weights 要用能检测球和拍的本地模型，项目的通用找人权重不适用。','color_candidates · locate · model_detector · link_balls · find_hits · proximity_status')
+add('sheet','给本人一页日文反馈单',ana+'make_feedback_sheet.py','分期输出目录中的 summary.csv、figures_paper/stroke_片段名.png 和 normalized.png','同目录的 結果シート_编号.pdf','只有本人的侧拍也可以做。先运行 swing_phases.py 并提供 --video，保留 paper 版 PNG。用 --stroke-clip 选择代表图所属片段，名称要对应 --labels。没有参考对象也能用。','--id · --date · --stroke-clip · read_summary')
+add('report','与两名参考对象比较，生成双面反馈报告',ana+'make_reference_feedback_report.py','session.json、本人与两名参考对象各两段侧拍、本人两组成功球数和有效球数','日文双页 PDF、_audit.csv、_metrics.json 和手臂、骨盆、骨架图','仅有两名参与者时，单靠这两人无法满足配置，可先做一页反馈单。报告用人工记录计算成功率。默认是 12/11 场次，同名报告会被覆盖。用 --config 换场次，用 --outdir 另存，内部复核资料与本人 PDF 分开。','report · plot_pair · skeleton · --id · --config · --outdir')
+add('config','场次配置写在哪里？','analysis_outputs/feedback_20261211/session.json','本地场次信息、视频路径、裁剪区域、持拍手和时间窗','供双面报告和挥拍级 SOM 使用的配置','12/11 的本地示例。新日期另建场次目录。video_dir 和 output_dir 以项目根目录为基准。roi 顺序是左、上、宽、高。每个 block 的 window 填原片起止秒数。报告另需 references 和本人 success、trials。','players · blocks · hand · window · roi · references · success · trials')
+add('session','核对场次和复用姿态缓存',ana+'feedback_session.py','双面报告的场次配置、本人编号、原片或已有缓存','本人两组及参考对象四组分析结果','报告内部调用。自动提取缺失的缓存。缓存缺文件、裁剪框或视频不匹配时会停止。先核对 sampling.json 和配置，必要时用新场次目录重建。SOM 另行校验所有参与者的缓存。','read_config · prepare · pose_final · sampling.json')
+add('sample','为反馈和 SOM 抽样提取姿态',ana+'extract_feedback_pose.py','约 240 fps 固定侧拍原片和单人裁剪区域 ROI','pose_final/编号_B01/ 下的 raw_keypoints.csv 和 sampling.json','每 4 帧取第一帧，约 60 次/秒。source_frame_idx 是原片帧号 1、5、9…，time_s 是原片时间。这里的 frame_idx 是抽样行号。不可把抽样表当逐帧表传给击球检测或双机转换。单独运行使用脚本默认 ROI，报告则传入场次 ROI。','STRIDE · ROI · extract · source_frame_idx · time_s')
+add('metrics','反馈和 SOM 怎么切出一拍？',ana+'feedback_analysis.py','有 time_s 的抽样缓存、持拍手、分析时间窗','腕速峰候选、肘膝角、躯干倾角和骨盆移动幅度等','内部函数。按躯干长归一化二维腕速，在峰前后找低于峰值 20% 的边界。这里 T1 与 T2 共用起点，T3 是腕速峰。不要把它与 swing_phases.py 的四个事件直接合并。骨盆位置取双髋中点，与质量加权重心不同。','analyse · smooth_xy · find_peaks · stats · pelvis_x_range')
+add('som','用挥拍级 SOM 比较每拍的十项特征',ana+'stroke_som.py','session.json + 所有参与者的完整 pose_final 缓存，建议同向侧拍','review.csv、strokes.csv、features.csv、distances.csv、map_sizes.csv、model.npz、run.json 等','探索性分析。至少两位参与者各两次合格动作。每一拍提取 10 项特征，标准化后训练 MiniSom。身份、成功率和经验标签不参与训练。同一人的多拍不能当成多个独立被试。只想比较两条曲线的节奏，可看 DTW。','extract_rows · quality · standardize · stability · --primary · --omit-check · BMU')
+add('review','复核哪些挥拍进入 SOM',ana+'stroke_som.py','SOM 输出目录的 review.csv，按 video 和从 1 开始的 peak_frame 回看','带 decision、qc 和特征的 SOM 版 strokes.csv','decision 填 keep 保留、drop 排除或 pending 待定。默认含通过质控的 keep 和 pending，--confirmed-only 只取通过质控的 keep。候选号不等于纸面球号。这里不填击球表的 confirmed。重新训练用新目录。','apply_review · --review · --confirmed-only · peak_frame · decision')
+add('plots','读懂或重画 SOM 地图',ana+'stroke_som_plots.py','SOM 结果目录中的 model.npz、distances.csv、features.csv 等','som_overview.png 总览和 som_planes.png 特征平面图','训练后会自动出图。已有完整结果时可单独重绘。总览看样本落在哪些单元，特征平面看各区域的模型权重。空单元也有权重，不能把图上的位置直接当成技术水平。','render · paint · som_planes.png')
+add('examples','找回之前还原的三维关节点','analysis_outputs/motion_tool_test_20261208/','已有双机三角化结果，按原片编号查找','12/7 的 3d_1793_2235.csv 和 12/8 的 3d_1799_2257.csv','目录日期与拍摄日期可能不同。按 left_frame 分组，在已配对帧里同时检查右肩、肘、腕的 status 是否均为 ok。12/7 有 5936/7990 帧，12/8 有 3884/8545 帧。这是右臂完整率，动态测量精度还需单独验证。')
+add('qaTest','测试棋盘格全程扫描', 'tools/qa/test_check_shot.py','合成或模拟的检测数据','重叠范围、顺序和并行一致性测试','改动 --every、--workers 或选帧规则后检查。通过测试不代表某场标定已经合格。','BoardScanTests')
+add('hitTest','测试击球检测和时间对齐',ana+'test_hit_events.py','合成轨迹、声音与视频','转折、距离、音频起点、偏移估计、帧号与人工复核流程测试','检查程序逻辑。真实视频上的漏检、误检仍需人工标注评估。','ContactTests · AudioTests')
+add('somTest','测试挥拍筛选和 SOM 训练',ana+'test_stroke_som.py','测试特征和复核记录','候选识别、质量筛选、距离计算和训练测试','修改特征或复核规则时用。通过测试不等于分组有统计学意义。','StrokeSomTests')
 
 // Spoken explanations use the current implementation and its limits.
 function japanese(id, question, answer, followUp, detail) {
@@ -152,156 +227,1303 @@ japanese('slides','発表資料の図はどこで作りますか？','発表用�
 japanese('flyer','このフォルダは何に使いますか？','研究への協力をお願いするための募集チラシを作るコードをまとめています。','どこにありますか？','toolsの中のrecruitフォルダです。')
 japanese('out','解析結果はどこに保存されますか？','主プログラムの初期設定では、analysis_outputsに保存されます。','動画ごとに分けられますか？','はい。実行時に出力先を指定して、動画ごとに別のフォルダに保存できます。')
 
-// Each nested list describes a branch, with a short label for the connecting edge.
+japanese('field','撮影前に何を確認しますか？','両方のカメラで、ラケットを持つ側の肩、肘、手首が見えるか確認します。撮影条件と目標エリアも記録します。','同期の目印は？','録画を始めたら手をたたき、参加者番号と何セット目かを声に出します。')
+japanese('forms','どのように記録しますか？','質問紙と打球記録用紙を用意します。目標に入ったかどうかを一球ずつ記録し、マシンのミスは区別します。','設定も残せますか？','はい。発球頻度、首振り、上回転、下回転の設定値を印刷できます。')
+japanese('feeds','記録係がいないときはどうしますか？','発球の候補時刻から映像を見直し、打球の有無と着地点を別々にラベリングします。','着地点が見えない場合は？','判定を保留します。発球の候補数だけでは、成功率は計算できません。')
+japanese('hits','打球時点はどうやって探しますか？','ボールがラケットの近くで進む方向を変えたフレームを候補にします。映像をコマ送りして確かめます。','手首の速度が最大になる時点と同じですか？','必ずしも一致しません。候補と速度のピークの時間差も記録します。')
+japanese('audio','打球音をどのように使いますか？','映像でボールの進む方向が変わった時点の前後で、短い音のピークを探します。動画ごとに音と映像のずれを見積もり、補正した後の時間差を確認します。','音が合えば打球と確定できますか？','台に当たる音や隣の台の音も入ります。ラケットに近づいてから離れる様子を映像でも確認し、最後に人がラベリングします。')
+japanese('align','スイングをどこでそろえますか？','映像で確認した打球フレームをゼロとして、その前後の関節の位置を並べます。','自動検出で見落とした場合は？','元動画のフレーム番号を確認し、確認用の表に新しい打球を追加できます。')
+japanese('track','ボールとラケットはどう見分けますか？','手首の周りで色や輪郭を使って候補を探し、前後のフレームをつないでボールの軌道を求めます。','どんなときに難しくなりますか？','反射が強いときや、ラケットと服の色が似ているときです。')
+japanese('sheet','本人にはどんな結果を渡せますか？','代表的な一振りと、繰り返し振ったときの平均やばらつきを、A4一枚にまとめます。','ほかの人と比べますか？','このシートでは本人の動きだけを示します。')
+japanese('report','比較用のレポートには何が必要ですか？','本人と参考にする二人について、それぞれ二セット分の映像を用意します。','成功率はどう求めますか？','記録した成功数を有効球数で割ります。手首の速度のピークの数とは分けて扱います。')
+japanese('config','撮影日ごとに何を設定しますか？','動画の保存先、切り出す範囲、参加者の利き手と各セットの解析時間を指定します。','別の日に撮った映像は？','撮影日ごとにフォルダを分け、設定と解析データを一緒に管理します。')
+japanese('session','解析のたびに姿勢を推定しますか？','条件が同じで、保存済みのデータがそろっていれば再利用します。','設定が違うときは？','元動画や切り出し範囲を確認して、別のフォルダで推定し直します。')
+japanese('sample','すべてのフレームを使っていますか？','フィードバック用の処理では、毎秒約240フレームの映像から4フレームに1枚を取り出します。','元動画に戻るには？','元のフレーム番号と時刻を保存しているので、それを使って確認します。')
+japanese('metrics','フィードバックではどの区間を比べますか？','手首の速さが最大になる時点の前後で、その速さが最大値の二割を下回るところを探します。','骨盤の位置は何で表しますか？','左右の股関節の中点です。全身の重心とは区別しています。')
+japanese('som','自己組織化マップには何を入力しますか？','一回のスイングから手首の速さや肘の角度など十個の特徴量を取り出し、標準化して入力します。','選手の経験や成功率は？','学習には使いません。どのような動きが近くに集まるかを探索します。')
+japanese('review','学習に使うスイングはどう選びますか？','映像を見て、残すもの、除くもの、判断を保留するものに分けます。欠測などの品質条件も確認します。','確認済みのものだけで学習できますか？','はい。品質条件を満たし、残すと判断したものだけに絞れます。')
+japanese('plots','マップの色は何を表していますか？','特徴量ごとの図では、各ユニットが学習した重みの大小を色で示します。','サンプルのない場所にも色が付くのはなぜですか？','周りのユニットも一緒に学習するためです。実際の分布は割り当て数で確認します。')
+japanese('examples','三次元のデータはどこまで取れていますか？','時刻を合わせたフレームのうち、右肩、右肘、右手首の三点が同時に得られた割合を調べました。','その割合が高ければ正確ですか？','これはデータのそろい具合です。位置の誤差は別に検証する必要があります。')
+japanese('qaTest','並列処理で結果が変わりませんか？','順番に処理した場合と、検出結果の順番や姿勢の選び方が一致するかテストします。','精度も分かりますか？','実際の標定精度は別途確認します。')
+japanese('hitTest','打球検出はどうテストしますか？','人工的な軌道や動画で、方向転換とフレーム番号の対応を確認します。','実際の検出率も分かりますか？','実際の映像で別にラベリングして評価します。')
+japanese('somTest','学習処理の何を確認しますか？','候補の選択、距離の計算、学習が想定どおりに動くかを確認します。','個人差も証明できますか？','プログラムのテストだけでは判断できません。')
+
+// Each route starts at its recommended entry. Indented items describe dependencies or alternatives.
 const routes = [
-  ['全景','从上往下读。每个分支都可以单独走。',[
-    ['main','视频入口',['raw','写出',['phase','看节奏'],['compare','比动作'],['post','清洗坐标'],['convert','双机 3D']]]]],
-  ['一帧怎么处理','连线表示上层代码调用下层功能。按画面处理顺序排列。',[
-    ['main','主循环',['select','选人'],['person','处理目标',['pose','识别姿态'],['motion','算重心']],['motion','画轨迹']]]],
-  ['挥拍与验证','同一张表分两路。分期脚本还会调用滤波和绘图函数。',[
-    ['raw','共同输入',['phase','读取',['post','借用函数'],['fig','调用绘图'],['elbow','传 strokes.csv']],['compare','独立读取']]]],
-  ['坐标清洗','连线表示上一步写出的文件交给下一步读取。',[
-    ['raw','原始像素',['post','补点和平滑',['norm','用滤波结果']]]]],
-  ['双机 3D','标定和打球分开处理。最后一步需要两路结果和打球时的时间差。',[
-    ['sync','标定录像',['pairs','读预览',['cal','读帧对和原片']]],
-    ['main','打球录像 × 2',['convert','每侧各转换一次']],
-    ['fix','机位转了',['cal','改写 stereo.json']],
-    ['tri','合并两路',['cal','提供 stereo.json'],['fix','或修正后的 stereo'],['convert','提供两份 2D 表'],['sync','提供打球时间差']]]],
-  ['辅助与副本','按用途查找。这里的工具可以分别使用。',[
-    ['qa','现场'],['video','视频'],['frame','抽帧'],['board','普通棋盘'],['chess','普通棋盘'],['char','编码板'],['check','编码板'],['summary','试验数据'],['demo','模拟'],['hands','示例'],['traj','示例'],['test','示例'],['share','历史'],['slides','汇报'],['flyer','招募'],['out','目录']]]
+  ['拍摄现场','开拍前准备什么？','问卷、逐球表、机位与标定板','按现场顺序检查。表单和棋盘格可提前打印。',[
+    ['field','开拍前',['forms','现场记录'],['board','打印棋盘']],['qa','收工前',['sync','对时'],['fix','机位变化']],['feeds','事后补录']]],
+  ['提取坐标','从视频提取关节点','选人、重心、补点与归一化','逐帧处理用于分期、触球和双机 3D。反馈及挥拍级 SOM 走独立的抽样路线。',[
+    ['main','逐帧入口',['select','选人'],['person','裁剪',['pose','关节点'],['motion','重心']]],
+    ['raw','逐帧结果',['post','可选',['norm','清洗后']]],['sample','另一条路线']]],
+  ['分期与比较','一拍怎么分？两拍怎么比？','T1–T4、肘角验证、DTW','从逐帧表出发。分期按四个事件切拍，DTW 工具自行截窗。两者可以分别运行。',[
+    ['phase','分期入口',['raw','所需数据'],['fig','绘图'],['elbow','人工核对'],['sheet','交付本人']],
+    ['compare','独立比较',['video','并排回放'],['som','逐拍特征']]],
+  ],
+  ['击球与补录','哪一帧触球？球进了吗？','球路转折、击球声、逐帧确认与落点补记','出球、腕速峰、触拍和落台是四件事。确认触拍看侧面，记录命中还要回看落点。',[
+    ['hits','实验入口',['raw','逐帧表'],['track','球拍距离'],['audio','击球声'],['phase','可选 T3'],['align','复核后']],
+    ['feeds','补记结果',['forms','记录规则']]]],
+  ['个人反馈','给参与者做哪种报告？','个人单页或双面参考对比','只有本人数据选单页。双面报告需另两名参考对象和本人两组有效球数、成功数。',[
+    ['sheet','单页入口',['phase','先做分期']],
+    ['report','双面入口',['config','场次配置'],['session','检查缓存',['sample','按需提取'],['metrics','计算指标']]]]],
+  ['挥拍级 SOM','哪些挥拍比较相似？','十项特征、人工筛选、地图解读','按拍学习特征分布。先备齐同场次抽样缓存，再训练、复核和重绘。',[
+    ['som','训练入口',['config','场次配置'],['sample','事先提取'],['metrics','切拍规则'],['review','人工复核'],['plots','读图与重绘']],
+    ['compare','另一种 SOM'],['demo','模拟数据']]],
+  ['双机 3D','从两台相机还原右臂','同步、标定、机位修正、三角测量','按原片时间配对。标定视频与动作视频分别对时，最后合并两份坐标、标定参数与动作时间差。',[
+    ['tri','合并入口',['sync','打球时间差'],['convert','两份 2D 表',['main','两侧分别跑']]],
+    ['cal','标定参数',['pairs','先选帧',['sync','标定预览']],['qa','检查参数'],['fix','按需修正']],
+    ['examples','查看结果']]],
+  ['找结果','以前的数据放在哪？','12/14 补录、12/11 SOM、12/7–8 三维','按分析用途找目录。日期是本机已有样例，换电脑后需要对应的本地数据。',[
+    ['out','目录索引'],['feeds','12/14'],['config','12/11'],['plots','12/11'],['examples','12/7–8'],['hits','触球样例'],['slides','汇报材料']]],
+  ['辅助与测试','查工具、测试和旧代码','抽帧、板型、招募、演示与副本','这些工具独立使用。test_mediapipe 开头的是演示，tools 下的 test_ 文件是自动测试。',[
+    ['frame','抽帧'],['chess','普通棋盘'],['char','编码板',['check','检测']],['summary','旧格式'],
+    ['qaTest','自动测试'],['hitTest','自动测试'],['somTest','自动测试'],
+    ['hands','演示'],['traj','演示'],['test','演示'],['share','历史副本'],['slides','汇报'],['flyer','招募']]]
 ]
 const links = {
-  main:['select','person','motion','raw'],raw:['main','person','phase','compare','post','convert'],
-  select:['main','person'],person:['main','pose','motion','raw'],pose:['person'],motion:['person','main'],
-  post:['raw','norm','phase'],norm:['post'],phase:['raw','post','fig','elbow','compare'],
-  fig:['phase','elbow'],elbow:['phase','fig','raw'],compare:['raw','phase','video'],
-  qa:['sync','cal','chess','fix'],fix:['qa','cal','tri'],sync:['qa','pairs','tri'],pairs:['sync','chess','cal'],
-  cal:['pairs','qa','convert','tri','fix'],convert:['raw','cal','tri'],tri:['cal','convert','sync','fix'],
-  char:['check','cal'],chess:['pairs','cal'],board:['chess'],check:['char'],summary:['convert','main'],demo:['compare']
+  main:['raw','select','person','sample'],raw:['main','phase','hits','convert','sample'],
+  select:['main','person'],person:['main','pose','motion','raw'],pose:['person'],motion:['person','main','metrics'],
+  post:['raw','norm','phase'],norm:['post'],phase:['raw','hits','sheet','elbow','metrics'],
+  fig:['phase','elbow'],elbow:['phase','fig','raw'],compare:['som','phase','video'],
+  qa:['field','sync','fix','qaTest'],fix:['qa','cal','tri'],sync:['qa','pairs','tri'],pairs:['sync','chess','cal'],
+  cal:['pairs','qa','tri','fix'],convert:['raw','cal','tri'],tri:['examples','convert','sync','fix'],
+  char:['check','cal'],chess:['pairs','cal'],board:['chess','field'],check:['char'],summary:['convert','main'],demo:['som','compare'],
+  forms:['field','feeds'],field:['forms','qa','feeds'],feeds:['forms','hits','report'],
+  hits:['audio','align','track','phase','hitTest'],audio:['hits','track','align','hitTest'],align:['hits','feeds','review'],track:['hits','audio','hitTest'],
+  sheet:['phase','report'],report:['sheet','config','session'],config:['session','sample','report','som'],
+  session:['config','sample','metrics','report'],sample:['raw','report','som'],metrics:['phase','som','report'],
+  som:['review','plots','sample','somTest'],review:['som','align'],plots:['som','review'],examples:['tri','qa'],
+  out:['feeds','plots','examples','report'],qaTest:['qa'],hitTest:['hits'],somTest:['som'],flyer:['forms'],slides:['out']
 }
+// Local examples are optional and stay outside version control.
+const examples = {
+  feeds:[['六段配对','review_20261214/pairs.csv'],['三轮比较','review_20261214/rounds.csv'],['全部出球候选','review_20261214/feeds.csv']],
+  hits:[['看图听声音','contacts_2257_av/review.html'],['候选表','contacts_2257_av/candidates.csv'],['击球复核表','contacts_2257_av/review.csv']],
+  audio:[['12/8 音画复核页','contacts_2257_av/review.html'],['音画偏移','contacts_2257_av/audio_summary.json'],['逐拍时差','contacts_2257_av/candidates.csv']],
+  align:[['复核表','contacts_2257_av/review.csv'],['时间戳','contacts_2257_av/timeline.csv']],
+  som:[['逐拍特征','stroke_som_20261211/strokes.csv'],['训练对比','stroke_som_20261211/map_sizes.csv']],
+  review:[['SOM 复核表','stroke_som_20261211/review.csv']],
+  plots:[['地图总览','stroke_som_20261211/som_overview.png'],['特征平面','stroke_som_20261211/som_planes.png']],
+  examples:[['12/7 右臂','motion_tool_test_20261208/3d_1793_2235.csv'],['12/8 右臂','motion_tool_test_20261208/3d_1799_2257.csv'],['12/11 标定验证','calib_20261211_review/validation.json']],
+  phase:[['分期逐拍表','motion_tool_test_20261208/phases/strokes.csv'],['指标汇总','motion_tool_test_20261208/phases/summary.csv']],
+  config:[['抽样缓存','feedback_20261211/pose_final/']]
+}
+const tags = {
+  feeds:'12/14 20261214 1214 12月14日 对角 发球机 没记录员 没有记录员 补录 逐球标注 成功率 进球 上台 失误 落点 1833 2365 1834 2366 ラベリング',
+  forms:'问卷 记录员 记录纸 記録係 成功率 发球机 面板 档位',qa:'现场检查 并行 棋盘格 全程扫描 QA 画面闪烁 双机',
+  audio:'打球音 声峰 音画偏移 音频 击球声 碰撞声 视听 音画同步 音画复核 2257 audio_delay_ms audio_residual_ms audio_peak_s',
+  hits:'击球声 触球 击球时刻 实际击球帧 撞击 球拍 接触 impact インパクト T3 复核 2257',align:'review.csv 确认触球 对齐 击球复核 人工标注',
+  som:'SOM 自组织映射 自组织地图 聚类 逐拍 分群 挥拍比较 特征量 1211',review:'review.csv SOM 质控 复核',plots:'SOM 地图 热图 图例 分量图 U-Matrix 1211',
+  sheet:'单页 一页 结果单 反馈表 个人报告 PDF',report:'报告 反馈 双页 成功率 1211',config:'session.json 缓存 12/11 20261211 12月11日 配置',
+  raw:'CSV 逐帧 骨架 关键点 帧号',main:'骨架 提取 关键点 姿态识别 2D 原片 骨骼',sample:'缓存 抽帧 采样 反馈 SOM pose_final',
+  phase:'分期 挥拍阶段 切拍 T1 T2 T3 T4 引拍 随挥 节奏',compare:'DTW 动态时间规整 时间对齐 旧版 SOM',
+  tri:'3D 还原 三维重建 三角化 缺点 漏点 缺测 重投影 双机',fix:'相机移动 机位偏移 位移 修正 3D',
+  examples:'3D 三维 完整率 右臂 12/7 12/8 12月7日 12月8日 1207 1208 1793 2235 1799 2257 12/11',
+  sync:'同步 拍手 对齐 offset',out:'结果目录 数据 资料 查找',metrics:'骨盆位移 T3 速度峰'
+}
+const commands = {
+  main:'mediapipe_main.py 原片.MOV --no-display --output-dir 新目录',
+  phase:'tools/analysis/swing_phases.py 逐帧目录/raw_keypoints.csv --video 原片.MOV --fps 240 --lang zh --outdir 分期目录',
+  hits:'tools/analysis/hit_events.py 逐帧目录/raw_keypoints.csv --video 原片.MOV --clips --outdir 击球目录',
+  audio:'tools/analysis/hit_events.py 逐帧目录/raw_keypoints.csv --video 原片.MOV --clips --outdir 声音复核目录',
+  align:'tools/analysis/hit_events.py 逐帧目录/raw_keypoints.csv --video 原片.MOV --review 击球目录/review.csv --outdir 确认目录',
+  sheet:'tools/analysis/make_feedback_sheet.py 分期目录 --id S01 --date 2026-12-14',
+  report:'tools/analysis/make_reference_feedback_report.py --config 场次目录/session.json --id S03 --outdir 新报告目录',
+  som:'tools/analysis/stroke_som.py --config 场次目录/session.json --outdir 新训练目录',
+  review:'tools/analysis/stroke_som.py --config 场次目录/session.json --review 训练目录/review.csv --confirmed-only --outdir 新训练目录',
+  plots:'tools/analysis/stroke_som_plots.py 训练目录',
+  qa:'tools/qa/check_shot.py shot 左标定.MOV 右标定.MOV --fps 240 --pattern-size 9 6 --every 0.5',
+  forms:'tools/qa/make_session_forms.py --record-only',
+  compare:'tools/compare_motion.py A/raw_keypoints.csv B/raw_keypoints.csv --fps 240 --outdir 比较目录',
+  qaTest:'-m unittest tools.qa.test_check_shot -v',hitTest:'-m unittest tools.analysis.test_hit_events -v',somTest:'-m unittest tools.analysis.test_stroke_som -v'
+}
+// Snapshot of the active scripts, excluding historical copies.
+// Rows: def line, qualified name, parameters, purpose, direct calls in this file.
+const functionsByFile = {
+  "compare_video_cycles.py": [
+    [14, "video_duration", "path", "用 ffprobe 读取视频时长，检查其是否有限且为正。", []],
+    [35, "build_command", "clips, duration, output", "组装 FFmpeg 命令，截取、变速、补边并横向拼接两段视频。", []],
+    [58, "main", "", "校验区间和输出路径后执行并排导出。", ["video_duration", "build_command"]],
+  ],
+  "mediapipe_main.py": [
+    [42, "resolve_video_path", "video_arg: str", "解析视频路径，找不到时提示可选位置。", []],
+    [64, "parse_args", "", "读取原片、无预览模式、帧数上限和输出目录。", []],
+    [77, "_as_int", "value", "将统计字段转成整数，兼容读表得到的字符串。", []],
+    [84, "_pct", "count, total", "把计数转成百分比，并处理分母为零的情况。", []],
+    [90, "make_detection_stats", "point_names", "为各关节初始化帧计数和连续缺口计数。", []],
+    [107, "update_detection_stats", "stats, row, person_detected", "每帧更新检出数，只有锁定目标后才累计缺失长度。", ["_as_int"]],
+    [139, "assess_keypoint_quality", "point_name, within_target_pct, longest_missing_gap", "按锁定期间的检出率和最长缺口给出质量等级。", []],
+    [156, "detection_summary_rows", "stats", "以全部帧、有人帧、锁定帧和姿态有效帧等不同范围汇总比例。", ["_pct", "assess_keypoint_quality"]],
+    [191, "dump_detection_summary", "path, stats", "把每个点的检出统计写入汇总 CSV。", ["detection_summary_rows"]],
+    [203, "print_detection_summary", "stats", "在终端打印检出数、比例与最长缺口。", ["detection_summary_rows", "print_video_usability_feedback"]],
+    [234, "print_video_usability_feedback", "stats", "区分主要指标与辅助点，提示哪些部位要回看。", ["_pct", "detection_summary_rows"]],
+    [285, "SimpleTracer.__init__", "self", "建立计时事件表和各处理阶段的耗时列表。", []],
+    [289, "SimpleTracer.mark", "self, frame_idx: int, stage: str, stream: str='', extra: str=''", "记录帧号、处理阶段和高精度时间戳。", []],
+    [292, "SimpleTracer.time_block", "self, frame_idx: int, stage: str, stream: str='', extra: str=''", "创建一段可用 with 包裹的计时上下文。", []],
+    [296, "SimpleTracer.time_block._Ctx.__enter__", "self_inner", "保存计时起点并记下开始事件。", []],
+    [300, "SimpleTracer.time_block._Ctx.__exit__", "self_inner, exc_type, exc, tb", "记录结束事件，把本次耗时存入对应阶段。", []],
+    [306, "SimpleTracer.dump_csv", "self, path='trace_events.csv'", "写出 trace_events.csv，供排查哪一步耗时较长。", []],
+    [313, "SimpleTracer.summary", "self", "打印各阶段平均、95 分位和最大耗时，单位毫秒。", ["pct"]],
+    [314, "SimpleTracer.summary.pct", "vals, p", "将耗时排序后按下标取指定分位数。", []],
+    [327, "main", "", "读帧、检测跟踪、稳定选人、处理关键点并写表。画面失去目标时清理历史。", ["parse_args", "resolve_video_path", "make_detection_stats", "update_detection_stats", "dump_detection_summary", "print_detection_summary"]],
+  ],
+  "motion.py": [
+    [149, "_landmark_point", "landmarks, landmark_enum, img_w, img_h, visibility_thresh=LANDMARK_VISIBILITY_THRESH", "将单个归一化地标转成像素点，拒绝越界或可见度低的点。", []],
+    [165, "_midpoint", "a, b", "计算两个有效点的中点，任一点缺失则返回空。", []],
+    [175, "_segment_center", "proximal, distal, ratio", "用近端、远端和内分比例估计单个体段的质量中心。", []],
+    [188, "_collect_body_points", "landmarks, img_w, img_h, PoseLandmarkEnum", "收集分节模型用的各关节，并补出肩中点和髋中点。", ["_landmark_point", "_midpoint"]],
+    [207, "get_center_of_mass_details", "landmarks, img_w, img_h, PoseLandmarkEnum, min_mass_coverage=MIN_COM_MASS_COVERAGE", "按可用体段的质量加权，返回二维重心、质量覆盖率和参与段数。", ["_collect_body_points", "_segment_center"]],
+    [259, "get_center_of_mass", "landmarks, img_w, img_h, PoseLandmarkEnum", "调用分节计算，只取重心坐标。", ["get_center_of_mass_details"]],
+    [268, "is_valid_jump", "prev_center, new_center, max_jump=150", "检查前后两个重心的像素距离是否超过允许的跳变。", []],
+    [289, "draw_trajectory", "frame, trajectory, color=(255, 0, 0), thickness=2", "把历史重心位置连成轨迹画到图像上。", []],
+  ],
+  "motion_analysis_pca_som.py": [
+  ],
+  "normalize_keypoints.py": [
+    [39, "parse_args", "", "读取归一化原点、尺度和是否要求有效标记等选项。", []],
+    [67, "to_float", "value", "将坐标字段转换成浮点数，处理缺测。", []],
+    [79, "to_int", "value", "将状态或帧号字段转为整数。", []],
+    [90, "read_csv", "path", "读取清洗后的关键点及列名。", []],
+    [100, "write_csv", "path, fieldnames, rows", "写出附加了归一化特征的 CSV。", []],
+    [112, "format_float", "value", "有限值保留六位小数，缺测以 nan 输出。", []],
+    [122, "point_from_row", "row, point_name, require_valid=False", "按点名取一帧的横纵坐标，可要求原始有效标记。", ["to_int", "to_float"]],
+    [137, "midpoint", "a, b", "两个点都存在时求中点。", []],
+    [147, "distance", "a, b", "返回两点的像素距离，缺失时返回 NaN。", []],
+    [157, "vector_angle", "a, b", "计算从起点指向终点的画面方向角，单位为度。", []],
+    [167, "normalize_angle", "angle", "将角度折回 −180° 到 180°。", []],
+    [181, "joint_angle", "a, b, c", "以第二个点为顶点求两段的夹角，退化向量返回 NaN。", []],
+    [201, "collect_points", "row, require_valid=False", "收集一行内全部目标点。", ["point_from_row"]],
+    [209, "choose_origin", "points, origin_mode", "选重心或髋中点作原点，重心缺失时回退到髋中点。", ["midpoint"]],
+    [222, "choose_scale", "points, scale_mode", "优先选指定的身体尺度，必要时依次尝试躯干长、肩宽和髋宽。", ["midpoint", "distance"]],
+    [246, "normalized_point", "point, origin, scale", "坐标先减原点再除以该帧身体尺度。", []],
+    [256, "normalized_row", "row, origin_mode, scale_mode, require_valid=False", "计算一帧的相对坐标、肘膝角、肩髋线角和尺度来源。", ["collect_points", "choose_origin", "choose_scale", "format_float", "normalized_point", "midpoint", "vector_angle", "joint_angle", "normalize_angle"]],
+    [297, "frame_delta", "prev_row, curr_row", "取相邻记录的帧号差，无有效递增帧号时用 1。", ["to_float"]],
+    [309, "add_normalized_velocities", "rows", "对归一化坐标逐行做差，写出每帧速度分量和模长。", ["frame_delta", "to_float", "format_float"]],
+    [334, "normalized_fieldnames", "input_fieldnames", "将新坐标、角度、速度等字段追加到原表头。", []],
+    [360, "main", "", "逐行归一化，计算相邻帧速度并保存。", ["parse_args", "read_csv", "normalized_row", "add_normalized_velocities", "normalized_fieldnames", "write_csv"]],
+  ],
+  "person_processor.py": [
+    [56, "make_empty_keypoint_row", "video_path='', frame_idx=None, target_id=None, target_locked=False, pose_valid=False", "初始化一行空坐标和状态字段，让缺测帧也保留原帧号。", []],
+    [81, "_get_target_box", "results, target_id", "根据跟踪 ID 找出目标人物的检测框。", []],
+    [98, "_expanded_crop", "frame, box, expand_ratio=ROI_EXPAND_RATIO", "向外扩展人物框并限制在画面内，返回裁剪区域及偏移。", []],
+    [120, "_landmark_to_pixel", "landmarks, landmark_enum, img_w, img_h, offset, visibility_thresh", "把裁剪内地标映回原图整数像素，供显示使用。", []],
+    [138, "_landmark_to_record", "landmarks, landmark_enum, img_w, img_h, offset, visibility_thresh", "为导出表保留坐标、可见度和有效标记。", []],
+    [172, "_fill_keypoint_row", "row, landmarks, img_w, img_h, PoseLandmarkEnum, offset, center_raw, center_details=None", "写入关节点、原始重心及覆盖信息。预览轨迹随后才平滑。", ["_landmark_to_record"]],
+    [200, "_distance", "a, b", "计算两个画面点的欧氏距离。", []],
+    [206, "_estimate_body_scale", "landmarks, img_w, img_h, PoseLandmarkEnum, offset", "根据肩宽与躯干长度估计人体尺度，缺测时用裁剪尺寸估算。", ["_landmark_to_pixel", "_distance"]],
+    [245, "_extract_arm_points", "landmarks, img_w, img_h, PoseLandmarkEnum, offset=(0, 0), arm_side='right', visibility_thresh=ARM_VISIBILITY_THRESH", "提取指定侧肩、肘、腕用于叠画。", ["_landmark_to_pixel"]],
+    [290, "_reject_unphysical_arm_points", "prev_points, new_points, body_scale", "按人体尺度排查跳点和过长骨段。当前主处理函数未调用。", ["_distance"]],
+    [329, "_smooth_arm_points", "prev_points, new_points, alpha=0.45", "对前后两帧的手臂位置做指数平滑。当前预览未启用。", []],
+    [354, "_get_recent_arm_points", "arm_history, frame_idx, target_id, max_stale_frames=MAX_ARM_STALE_FRAMES", "按 ID 和帧龄检查旧手臂位置能否复用。当前主处理函数未调用。", []],
+    [379, "_draw_arm", "frame, arm_points, color=(0, 165, 255)", "绘制肩肘腕三个点及有效的骨段连线。", []],
+    [400, "process_target_person", "frame, results, TARGET_ID, pose_estimator, trajectory, arm_history=None, arm_side='right', video_path='', frame_idx=None", "裁出目标并估计姿态，先填原始记录，再处理重心轨迹和手臂预览。", ["make_empty_keypoint_row", "_get_target_box", "_expanded_crop", "_estimate_body_scale", "_fill_keypoint_row", "_extract_arm_points", "_draw_arm"]],
+  ],
+  "pose_estimator.py": [
+    [14, "PoseEstimator.__init__", "self", "初始化 MediaPipe Pose，设置视频跟踪、平滑与置信度阈值。", []],
+    [31, "PoseEstimator.estimate", "self, image_bgr", "将输入画面转为 RGB，执行姿态估计。", []],
+    [39, "PoseEstimator.draw", "self, image_bgr, result_pose", "用 MediaPipe 的连接关系叠画骨架。", []],
+  ],
+  "postprocess_keypoints.py": [
+    [31, "parse_args", "", "读取处理列、最大插值缺口、滤波窗口和绘图选项。", []],
+    [59, "to_float", "value", "把表格字段转换为浮点数，保留缺失信息。", []],
+    [71, "to_int", "value", "将有效标记等字段转成整数。", []],
+    [82, "read_csv", "path", "读入原始关键点表和列名。", []],
+    [93, "write_csv", "path, fieldnames, rows", "按字段顺序保存处理后的记录。", []],
+    [105, "format_float", "value", "按固定精度输出数值并保留缺失标记。", []],
+    [115, "interpolate_short_gaps", "values, valid_mask, max_gap", "仅用两侧有效观测做线性插值，保留首尾及过长缺口。", []],
+    [147, "odd_window_at_most", "window, segment_len, polyorder", "按连续段长度缩小窗口，确保窗口为奇数且大于多项式阶数。", []],
+    [160, "smooth_finite_segments", "values, window, polyorder", "对每个连续有效段分别应用 Savitzky–Golay 平滑，不跨越长缺口。", ["odd_window_at_most"]],
+    [185, "valid_mask_for", "rows, point", "读取某个点对应的有效标志，生成布尔数组。", ["to_int"]],
+    [195, "coord_values", "rows, column", "从每帧记录提取单轴坐标序列。", ["to_float"]],
+    [203, "process_columns", "rows, max_gap, window, polyorder", "对所选坐标列执行补点和平滑并写回结果。", ["valid_mask_for", "coord_values", "interpolate_short_gaps", "smooth_finite_segments", "format_float"]],
+    [226, "title_for", "point, axis", "为预览图选取对应关键点或坐标的标题。", []],
+    [234, "resolve_plot_points", "plot_points", "确定要绘制哪些关键点。", []],
+    [252, "plot_before_after", "rows, filtered_values, plot_path, plot_points=None", "对照原始序列与处理后的序列。", ["to_float", "resolve_plot_points", "title_for", "coord_values"]],
+    [284, "plot_window_comparison", "rows, filtered_by_label, plot_path, plot_points=None", "在同一批数据上对比不同滤波窗口。", ["to_float", "resolve_plot_points", "title_for", "coord_values"]],
+    [316, "main", "", "读取表格，清洗指定列并生成结果表和对照图。", ["parse_args", "read_csv", "process_columns", "write_csv", "plot_window_comparison", "plot_before_after"]],
+  ],
+  "presentation_assets/build_number_sources.py": [
+    [352, "_shift_page", "n", "将新增页面之后的页码顺延一页。", []],
+    [356, "_shift_ref", "text", "修订材料中的交叉引用页码。", []],
+    [357, "_shift_ref.rep", "m", "将匹配到的单页或双页引用替换为新页码。", []],
+    [406, "_weight", "text", "按中西文字符宽度估算排版长度。", []],
+    [411, "_lines", "text, width", "根据列宽估计文字所需行数。", ["_weight"]],
+    [418, "style_header", "ws, row, ncol", "设置数据来源表的表头样式。", []],
+    [426, "build_xlsx", "", "将汇报数字及其出处写入 Excel。", ["_lines", "style_header"]],
+    [535, "build_md", "", "输出 Markdown 格式的数字来源说明。", []],
+  ],
+  "presentation_assets/make_condition_fig.py": [
+    [40, "load", "path, cols, start=None, end=None", "读取指定数据列和时间范围。", []],
+    [54, "smooth", "v, win=13, poly=2, max_gap=5", "处理短缺口并平滑连续段，返回结果与缺口信息。", []],
+    [86, "draw", "ax, vals, t0, title=None, ylabel=None", "在指定坐标轴绘制条件对比曲线。", ["smooth"]],
+    [104, "main", "", "加载不同条件的数据并生成汇报图。", ["load", "draw"]],
+  ],
+  "presentation_assets/make_figures.py": [
+    [38, "detection_rates", "", "绘制关节检出率对照图。", []],
+    [72, "read_rows", "path", "将关键点 CSV 读为逐帧记录。", []],
+    [77, "series", "rows, key, conf_key", "依据置信度提取一条数值序列和有效掩码。", []],
+    [93, "interpolate_gaps", "vals, max_gap=5", "对短暂缺失的观测做插值。", []],
+    [110, "smooth", "v, window=13, order=2", "在连续片段上平滑曲线。", []],
+    [130, "wrist_timeseries", "", "绘制手腕随时间变化的序列。", ["read_rows", "series", "smooth", "interpolate_gaps"]],
+    [162, "occlusion_pair", "", "制作遮挡现象的对照画面。", []],
+    [201, "calibration_zoom", "", "放大标定板区域以展示角点细节。", []],
+    [235, "topview", "", "绘制球台与机位的俯视布局。", ["cam"]],
+    [254, "topview.cam", "x, y, label, sub, lx, ly, ha='left'", "在俯视图中放置摄像机和说明。", []],
+    [281, "trim", "path, pad=12", "裁去图像外侧留白并保留边距。", []],
+  ],
+  "presentation_assets/make_figures_60.py": [
+    [30, "read_rows", "p", "读取绘图所需的 CSV 表。", []],
+    [34, "num", "r, k", "尝试将指定字段解析为数值，失败时返回 NaN。", []],
+    [39, "skeleton_frame", "", "制作单帧骨架展示图。", ["read_rows", "num"]],
+    [80, "norm_diagram", "", "说明人体相对坐标的归一化过程。", ["body"]],
+    [83, "norm_diagram.body", "ax, cx, cy, s, col=TEAL", "绘制指定位置与缩放的人体示意并返回点位。", []],
+    [110, "interp_smooth", "", "绘制缺口插值和平滑示例。", ["read_rows", "num"]],
+    [143, "com_figure", "", "绘制重心估计示意。", ["read_rows", "num"]],
+    [172, "angle_def", "", "画出关节角度定义及顶点位置。", []],
+    [202, "timing", "", "制作用于汇报的时间统计图。", []],
+    [219, "_calib_pairs", "", "读取双机标定所需的文件和帧对。", []],
+    [234, "calib_stats", "", "汇总并绘制标定统计。", ["_calib_pairs"]],
+    [282, "calib_pair_img", "", "展示相互对应的双机棋盘格图片。", []],
+    [306, "calib_geometry", "", "绘制相机与标定目标的几何关系。", ["cam"]],
+    [309, "calib_geometry.cam", "x, y, rot, label", "在标定示意中放置给定方向的摄像机。", []],
+    [332, "setup_simple", "", "绘制简化的实验布置。", []],
+  ],
+  "presentation_assets/make_setup_correct.py": [
+    [39, "camera", "x, y, w, h", "在修订后的拍摄布置图上画相机。", []],
+  ],
+  "target_selector.py": [
+    [3, "select_stable_target_fast", "results, frame, pose_estimator, candidate_counter, TARGET_ID, stable_threshold", "更新每个 ID 的连续出现次数，未锁定时取达到门槛且持续最久的候选人。", []],
+  ],
+  "test_mediapipe_pose.py": [
+  ],
+  "test_mediapipe_pose_traj.py": [
+  ],
+  "test_mediapipe_pose_video.py": [
+  ],
+  "tools/analysis/annotate_elbow.py": [
+    [36, "read_table", "path", "读取人工标注或分期记录。", []],
+    [41, "write_table", "path, rows", "保存帧号、图片路径、点击坐标与标注状态。", []],
+    [48, "angle", "s, e, w", "用手点的肩、肘、腕计算二维肘角，退化时返回 NaN。", []],
+    [59, "cmd_extract", "a", "选出指定帧或合格拍的事件帧，顺序解码并保留已有标注。", ["read_table", "write_table"]],
+    [101, "cmd_click", "a", "打开逐帧标注界面，支持重标、跳过遮挡和中途保存。", ["read_table", "write_table"]],
+    [114, "cmd_click.on_mouse", "event, x, y, *_", "将鼠标点击位置从缩放画面还原到原图，按肩肘腕记录。", []],
+    [160, "model_points", "path, hand", "以 CSV 帧号建索引，返回取点函数和躯干长度中位数。", ["torso"]],
+    [164, "model_points.get", "frame, point", "按帧号与点名查有效坐标，找不到时返回 NaN。", []],
+    [170, "model_points.torso", "", "用肩中点与髋中点之间的距离估计全片躯干尺度。", ["get"]],
+    [181, "cmd_compare", "a", "比较人工与模型角度和逐点偏差，输出统计与一致性图。先核查两端帧号起点。", ["read_table", "model_points", "get", "angle"]],
+    [239, "main", "", "分派 extract 取图、click 标注和 compare 比较。", []],
+  ],
+  "tools/analysis/contact_tracking.py": [
+    [18, "Object.xy", "self", "将候选物体中心横纵坐标作为二维向量返回。", []],
+    [22, "contours", "mask", "从二值掩码提取轮廓及几何信息。", []],
+    [30, "color_candidates", "roi, diameter", "根据颜色、轮廓和预期球径筛选白球及红黑拍面。", ["contours"]],
+    [50, "model_detector", "path", "加载具备球和球拍类别的专用本地权重，返回检测函数。", []],
+    [62, "model_detector.detect", "roi, diameter", "对手腕附近的图像运行检测模型，将框转成球或球拍对象。", []],
+    [73, "locate", "image, wrist, diameter, detector, previous", "在手腕周围裁剪并检测球拍与球，剔除异常跳动的拍面位置。", []],
+    [84, "locate.absolute", "obj", "把局部检测中心平移回原片坐标。", []],
+    [87, "locate.rank", "obj", "按检测分数、离腕距离以及与上一帧的连续性为拍面排序。", []],
+    [99, "link_balls", "detections, diameter, fps", "预测下一位置，按代价贪心一对一连接球轨迹并过滤静止点。", []],
+    [134, "find_hits", "tracks, rackets, wrists, fps, diameter, min_interval", "在拍面附近拟合入射和出射两段直线，筛选转折并按时间去重。", ["proximity_status"]],
+    [186, "proximity_status", "track, rackets, index, fps, diameter", "在转折附近检查同帧球心与拍面中心是否先近后远，缺测时保留转折候选。", []],
+  ],
+  "tools/analysis/extract_feedback_pose.py": [
+    [20, "extract", "video, out, limit=None, roi=ROI", "在固定 ROI 内每四帧估计一次姿态，换回原图像素并保存帧号、时间戳和采样元数据。", []],
+    [83, "main", "", "读取视频路径、输出目录和可选抽样数上限后启动提取。", ["extract"]],
+  ],
+  "tools/analysis/feedback_analysis.py": [
+    [14, "load", "path", "读取带原片时间戳的抽样关键点表。", []],
+    [19, "xy", "rows, name", "取某个点的二维轨迹，原始无效处填 NaN。", []],
+    [27, "smooth_xy", "a, max_gap=3, win=7", "对横纵两轴分别补短缺口并在有效段内平滑。", []],
+    [33, "angle", "a, b, c", "批量计算以第二点为顶点的二维关节角。", []],
+    [39, "analyse", "path, *, window, hand, group='person'", "在指定时间窗内按实际时间戳求腕速、找峰、切区间并提取逐拍指标。", ["load", "smooth_xy", "xy", "angle"]],
+    [97, "stats", "infos", "汇集多段候选，对每个指标分别统计有限样本数、均值和样本标准差。", []],
+  ],
+  "tools/analysis/feedback_session.py": [
+    [12, "read_config", "path, pid", "检查日期、编号、参考人、持拍手、两组视频的时间窗和本人成功数。", []],
+    [41, "prepare", "cfg, config_path, pid, paths=None, refpaths=None", "准备本人两组与两名参考对象各两组的数据。", ["process"]],
+    [42, "prepare.process", "name, number, override", "逐组检查缓存、视频和采样对应关系，必要时提取并调用 analyse。", []],
+  ],
+  "tools/analysis/figures.py": [
+    [125, "Style.__init__", "self, preset='slide', lang='ja', formats=('png', 'svg')", "初始化论文或幻灯片的版式、语言和导出格式。", []],
+    [164, "Style.fig", "self, width='full', height=1.0, **kw", "按当前样式创建画布。", []],
+    [168, "Style.save", "self, fig, stem", "将一张图按所选格式保存。", []],
+    [179, "Style.metric", "self, key", "把指标键转换成当前语言下的显示名称。", []],
+    [183, "_spread_labels", "ys, min_gap", "调整相邻文字位置，减少标签重叠。", []],
+    [194, "_ok", "info", "只保留质量标为 ok 的挥拍。", []],
+    [201, "timeline", "st, info, out, start_s=None, seconds=12.0", "绘制指定时间范围的腕速和挥拍事件。", ["_ok"]],
+    [244, "_normalize", "curve, ev, anchors, n_per=40", "逐阶段插值，将一条曲线映射到统一相位轴。", []],
+    [253, "phase_template", "infos", "汇总合格拍中 T2、T3 所在的相对百分比，得到共同锚点。", ["_ok"]],
+    [262, "normalized", "st, infos, out, anchors=None", "叠加分段对齐后的腕速与肘角曲线。", ["phase_template", "_ok", "_normalize", "_spread_labels"]],
+    [316, "durations", "st, infos, out, seed=0", "对比各局面时长及其分布。", ["_ok"]],
+    [357, "variability", "st, summary, metric_keys, out, ref=20.0", "将不同指标的变异系数画在同一张图上。", []],
+    [412, "typical_stroke", "info", "取三段时长和峰速在标准差尺度上最接近各自中位数的一拍。", ["_ok"]],
+    [423, "read_frames", "video, frames", "从原视频取出指定帧。", []],
+    [444, "baby_sticker", "size", "生成内置的遮脸图案。", ["e"]],
+    [454, "baby_sticker.e", "cx, cy, rx, ry, **kw", "在内置遮挡图案上绘制椭圆部件。", []],
+    [478, "png_sticker", "path, width", "读取外部 PNG 遮脸图并缩放。", []],
+    [497, "head_pose", "img, torso", "估计头部位置与朝向，供选择遮脸方式。", []],
+    [530, "hide_face", "img, pts, f, torso, cover='mosaic', side_cover=None, cover_34=None", "根据关键点和遮挡设置处理脸部区域，导出前仍需目视复核。", ["head_pose", "baby_sticker", "png_sticker"]],
+    [593, "stroke_explainer", "st, info, video, out, stroke=None, margin_s=0.25, show_face=False, face_cover='mosaic', face_cover_side=None, face_cover_34=None", "拼出单拍关键帧和对应速度曲线。", ["typical_stroke", "read_frames", "hide_face"]],
+    [668, "bland_altman", "st, manual, model, out, labels=None", "绘制模型与人工二维角度的平均值、差值和一致性界限。", []],
+  ],
+  "tools/analysis/hit_audio.py": [
+    [22, "audio_windows", "video, centers_ms", "读取音视频各自的起始时间，将音轨对齐首帧画面，分块提取每个候选附近的单声道样本。", []],
+    [57, "measure_peak", "start_ms, samples, center_ms, visual_ms", "对音频做高通滤波，每毫秒求均方根，在时间窗内找最强峰，标记过弱或存在竞争的声峰。", []],
+    [83, "match_peaks", "events, tolerance_ms, offset_ms=None", "排除共用峰，检查本片的声音延迟是否集中，自动采用中位数或使用手动偏移，写入残差与判断。", []],
+    [114, "check_audio", "video, events, fps, *, enabled=True, offset_ms=None, tolerance_ms=None, clips=False", "为已有视觉候选核对声音，返回汇总与可选试听片段，保留原帧号和人工复核状态。", ["audio_windows", "measure_peak", "match_peaks"]],
+  ],
+  "tools/analysis/hit_events.py": [
+    [22, "read_csv", "path", "读取逐帧坐标、分期或复核表，兼容 UTF-8 签名。", []],
+    [27, "write_csv", "path, fields, rows", "以新建模式写出指定字段，已有同名文件时停止。", []],
+    [34, "load_pose", "path, video, hand", "检查帧号连续性与原片名，从锁定且姿态有效的行提取持拍手腕。", ["read_csv"]],
+    [48, "scan", "video, rows, wrists, detector, diameter", "顺序解码视频，定位球和拍面，按人物 ID 切断轨迹并获取时间轴。", []],
+    [84, "export_tracks", "out, times, tracks, rackets", "把拍面与球的检测位置保存为 tracks.csv。", ["write_csv", "points"]],
+    [85, "export_tracks.points", "", "逐帧产出拍面记录，再逐条产出各球轨迹记录。", ["point"]],
+    [92, "export_tracks.point", "i, kind, n, obj", "整理单个检测的原片帧号、时间、位置和大小。", []],
+    [100, "make_events", "hits, times, video, strokes", "将候选转换为从 1 开始的帧号，可与最近 T3 配对并记录时间差。", []],
+    [115, "confirmed_events", "review, video, times", "筛出 confirmed，验证视频、编号唯一性及帧号范围。", ["read_csv"]],
+    [132, "aligned_rows", "events, rows, times, before, after", "取每个事件前后的关键点，并计算相对帧和相对毫秒。", []],
+    [142, "preview", "video, out, events, wrists, tracks, rackets, diameter, fps, clips", "生成供人工核对的局部拼图及可选慢放短片。", ["pixel"]],
+    [174, "preview.pixel", "xy", "把原画面中的点变换到局部预览的像素位置。", []],
+    [207, "audio_player", "samples", "把一个候选的短音频编码成可在本机复核页直接播放的 WAV。", []],
+    [217, "review_page", "out, video, events, summary, snippets, clips", "生成离线复核页，显示每拍的转折角、距离变化、声音残差及可选试听和慢放。", ["audio_player"]],
+    [279, "run", "a", "首次检测时核对声音并生成复核页，传入复核表后只按确认帧重新对齐。", ["load_pose", "read_csv", "confirmed_events", "scan", "make_events", "export_tracks", "write_csv", "preview", "review_page", "aligned_rows"]],
+    [333, "main", "", "读取原片、关键点表、球径、前后时间窗等参数并运行。", ["run"]],
+  ],
+  "tools/analysis/make_feedback_sheet.py": [
+    [48, "wrap", "text, font, size, width", "按字体的实际宽度将文字分行。", []],
+    [61, "para", "c, text, x, y, width, font='JP', size=9.5, leading=None, color=INK", "写入自动换行的说明段落并更新纵向位置。", ["wrap"]],
+    [69, "heading", "c, text, y, size=12", "绘制单页报告的小节标题。", []],
+    [75, "figure", "c, path, y, max_h, caption", "将 PNG 按版心尺寸放入 PDF 并附上说明。", ["para"]],
+    [84, "read_summary", "path", "按片段名和指标名整理 summary.csv。", []],
+    [92, "table", "c, summary, y", "为各片段排版均值、标准差和样本量。", []],
+    [117, "main", "", "组合本人代表拍、叠加曲线和摘要，导出一页日文 PDF。", ["read_summary", "para", "heading", "figure", "table"]],
+  ],
+  "tools/analysis/make_reference_feedback_report.py": [
+    [38, "text", "c, s, x, y, size=9, color=NAVY, bold=False", "指定字体和位置绘制一行文字。", []],
+    [44, "para", "c, s, x, y, width=WIDTH, size=8.4, leading=12", "按可用宽度排版段落。", ["text"]],
+    [59, "box", "c, x, y, w, h, color='#f0f5f7'", "为报告内容绘制分区背景。", []],
+    [64, "section", "c, no, s, y", "绘制带序号的章节标题。", ["text"]],
+    [69, "image", "c, path, top, height", "将图像按指定高度放入报告。", []],
+    [76, "curves", "infos, key, grid", "将各拍以 T3 为零点插到共同时间网格上，骨盆曲线另做相对位移换算。", []],
+    [91, "plot_pair", "person, refs, keys, path", "比较本人和参考组的逐时中位数及四分位区间。", ["curves"]],
+    [118, "skeleton", "person, refs, path", "以双方代表拍绘制腕速峰前后四个时刻的骨架。", ["representative"]],
+    [119, "skeleton.representative", "infos", "按峰速、峰时肘角、总时长到各自中位数的标准化偏差挑选代表拍。", []],
+    [154, "header", "c, pid, page, date", "绘制日期、编号、标题和页码。", ["text"]],
+    [161, "report", "pid, paths=None, refpaths=None, out=None, config=DEFAULT_CONFIG", "汇总本人和参考组动作，生成比较图、审计表、指标 JSON 及双页报告。", ["plot_pair", "skeleton", "header", "para", "box", "text", "section", "image"]],
+    [254, "main", "", "读取编号与场次，可指定缓存或输出位置。", ["report"]],
+  ],
+  "tools/analysis/stroke_som.py": [
+    [26, "write_table", "path, rows", "按首行的字段顺序写出 CSV。", []],
+    [33, "quality", "info, stroke, masks", "检查速度边界、时间戳断点、各关节覆盖率、峰帧有效性和最长缺口。", []],
+    [51, "extract_rows", "cfg, base", "验证抽样缓存，按场次提取十项特征、原始峰帧和质控原因。", ["quality"]],
+    [89, "apply_review", "records, review=None, confirmed_only=False", "将人工决定与候选匹配，结合质控及 confirmed-only 选训练样本。", ["key"]],
+    [90, "apply_review.key", "r", "用 pid、block、video 和 peak_frame 识别同一拍，避免把复核决定套到另一拍。", []],
+    [107, "standardize", "x", "以全体纳入拍的逐列均值和总体标准差做 Z 标准化，拒绝缺失和常量。", []],
+    [114, "fit", "z, size, seed, steps", "用一个尺寸和随机种子训练六边形地图，返回最佳单元、权重及质量指标。", []],
+    [129, "stability", "assignments, coords", "比较各次训练中样本对在地图上的距离排名，计算平均秩相关。", []],
+    [139, "compare", "z, sizes, seeds, steps, primary", "遍历地图尺寸和种子，按平均稳定性在指定尺寸中选代表模型。", ["fit", "stability"]],
+    [160, "group_distances", "z, pids", "汇总标准化特征空间内两人各拍之间的平均欧氏距离，同人排除自身。", []],
+    [173, "run", "args", "串联特征提取、复核、训练、距离和敏感性检查，保存模型与各结果表。", ["extract_rows", "apply_review", "write_table", "standardize", "compare", "group_distances", "fit"]],
+    [246, "main", "", "解析训练参数，运行分析并重绘地图。", ["run"]],
+  ],
+  "tools/analysis/stroke_som_plots.py": [
+    [17, "style", "", "设置 SOM 图的字体、配色与排版。", []],
+    [32, "paint", "ax, coords, fills", "用六边形单元和给定颜色绘制地图。", []],
+    [41, "put", "fig, x, y, label, size=12, color=INK, **kwargs", "在画布相对位置放置标题或注记。", []],
+    [45, "rows", "path", "读取已有的特征和距离结果表。", []],
+    [50, "render", "out", "加载训练记录与模型，生成分布总览和十张特征平面组成的图。", ["style", "put", "paint", "rows"]],
+  ],
+  "tools/analysis/swing_phases.py": [
+    [60, "parse_args", "", "解析输入、持拍手、帧率、峰值阈值、平滑窗口和制图参数。", []],
+    [101, "load", "path", "读逐帧 CSV，按 frame_idx 排序。", []],
+    [108, "column", "rows, name", "把指定列转换为数值序列，无法解析的值记为 NaN。", []],
+    [118, "valid", "rows, point", "读取某个点逐帧的原始有效标记。", []],
+    [123, "odd_frames", "seconds, fps, minimum=5", "把秒数换成帧数，满足最小值后向上调整为奇数。", []],
+    [128, "track", "rows, point, max_gap, window", "分别处理横纵坐标，返回补短缺口后的轨迹、平滑轨迹和原始掩码。", ["valid", "column"]],
+    [139, "angle", "a, b, c", "以第二个点为顶点，批量求二维夹角，单位为度。", []],
+    [146, "velocity", "xy, fps", "用帧间数值梯度乘以输入帧率，得到每秒的位移向量。", []],
+    [153, "forward_direction", "vel, speed, fps, min_interval_s", "从高速峰处的单位速度向量估计前挥主方向，处理相反朝向。", []],
+    [169, "detect", "fwd, fps, a", "从前向速度峰 T3 向两侧找 T2、T4，再向前找引拍最快的 T1。", []],
+    [205, "analyse", "path, label, a", "处理一段视频，计算腕速、事件、肘角、位移和每拍质量标记。", ["load", "odd_frames", "track", "column", "valid", "velocity", "forward_direction", "angle", "detect"]],
+    [279, "stat", "values", "对有限观测计算数量、均值、样本标准差和变异系数。", []],
+    [289, "write_csv", "path, rows, fields", "按指定字段和精度导出逐拍表或汇总表。", []],
+    [300, "event_sheet", "video, info, rows_path, hand, out, tile=220, per_sheet=15", "从原片按事件帧取图，拼成便于核验 T1–T4 的图板。", ["load", "column", "valid", "crop"]],
+    [326, "event_sheet.crop", "img, f", "以选手上身关键点为参照裁出事件小图。", []],
+    [363, "main", "", "遍历各片段，输出逐拍表、统计、对比结果和图形。", ["parse_args", "analyse", "write_csv", "stat", "event_sheet"]],
+  ],
+  "tools/analysis/test_hit_events.py": [
+    [17, "ContactTests.setUp", "self", "初始化测试用的拍面、手腕和球路条件。", []],
+    [22, "ContactTests.hits", "self, track", "用测试轨迹调用候选检测。", []],
+    [25, "ContactTests.test_turn_and_frame_conventions", "self", "验证变向事件以及内部下标与导出帧号的换算。", ["hits"]],
+    [32, "ContactTests.test_proximity_requires_both_sides_and_same_frame", "self", "检查球拍距离不变或转折后一侧缺测时，能否保留候选并给出相应标记。", ["hits"]],
+    [38, "ContactTests.test_straight_pass_distant_turn_and_missing_racket", "self", "检查直线经过、远处变向和拍面缺测能否排除。", ["hits"]],
+    [46, "ContactTests.test_short_gap_static_and_long_gap", "self", "检查短断点、静止目标和长断点处理。", ["hits"]],
+    [55, "ContactTests.test_alignment_uses_timestamps_and_clips_to_data", "self", "检查相对时间基于时间戳且窗口不越界。", []],
+    [63, "ContactTests.test_video_detection_and_review", "self", "用合成视频检查首次检测和人工确认后的导出。", []],
+    [104, "AudioTests.burst", "self, *peaks", "生成已知时刻的短促高频测试信号。", []],
+    [110, "AudioTests.test_visual_time_is_preserved_with_one_outlier", "self", "检查异常声峰不改变原帧号和候选状态，且中位偏移不受单个异常值左右。", ["burst"]],
+    [123, "AudioTests.test_quiet_noise_and_competing_sounds", "self", "检查静音、噪声、多个相近强度的声音和窗口缺失。", ["burst"]],
+    [131, "AudioTests.test_uncalibrated_and_duplicate_peaks", "self", "检查样本太少、偏移分散或多个候选共享同一声峰时的处理。", []],
+    [143, "AudioTests.test_manual_negative_offset_moves_search_and_keeps_sign", "self", "核对声音早于画面时的搜索中心以及残差符号。", ["burst"]],
+    [153, "AudioTests.test_optional_audio_and_no_candidates", "self", "验证无候选、关闭音频或缺少工具时仍能走视觉流程。", []],
+    [165, "AudioTests.test_audio_stream_starts_after_picture", "self", "用合成视频验证音轨起点晚于画面时的声峰时间。", ["burst"]],
+  ],
+  "tools/analysis/test_stroke_som.py": [
+    [13, "StrokeSomTests.test_review_filter_and_peak_identity", "self", "验证复核记录匹配、去重和保留规则。", []],
+    [25, "StrokeSomTests.test_boundary_and_validity", "self", "检查速度边界和关键点有效性筛选。", []],
+    [35, "StrokeSomTests.test_distances", "self", "核对组内和组间距离。", []],
+    [40, "StrokeSomTests.test_training", "self", "检查模型训练与输出。", []],
+  ],
+  "tools/calibration/calibrate_stereo.py": [
+    [19, "read_frame", "path, seconds", "从指定视频按秒定位并读取一帧。", []],
+    [34, "read_corners", "path, seconds, roi, detector", "在指定区域和尺度下识别角点，转换回原图坐标并记录图像尺寸。", ["read_frame"]],
+    [59, "calibrate", "left, right, pairs, left_roi, right_roi, board_type='charuco', pattern_size=(9, 6), square_size=0.07, distortion_model='full'", "分别求单机内参及畸变，再用共同角点求两机相对位姿。", ["read_corners", "usable", "mono"]],
+    [69, "calibrate.usable", "ids", "确认共同角点数量足够且几何分布不共线。", []],
+    [91, "calibrate.mono", "view, size", "根据单侧多个姿态标定内参，返回误差、相机矩阵和畸变。", []],
+    [125, "main", "", "读取视频、帧对和板型，执行双目标定并保存 JSON。", ["calibrate"]],
+  ],
+  "tools/calibration/check_charuco_detection.py": [
+    [11, "main", "", "在输入图像上检测编码标记与 ChArUco 角点，检查板子是否可用。", []],
+  ],
+  "tools/calibration/check_chessboard_detection.py": [
+    [10, "object_points", "pattern_size, square_size", "根据内角点行列数和格长生成棋盘平面上的三维坐标。", []],
+    [18, "find_chessboard_sb", "gray, pattern_size, flags=0", "调用 OpenCV 的 SB 检测器寻找完整的棋盘内角点。", []],
+    [38, "ChessboardDetector.__init__", "self, pattern_size", "保存普通棋盘格的内角点规格。", []],
+    [42, "ChessboardDetector.detectBoard", "self, image", "将普通棋盘检测结果包装成带角点编号的统一接口。", ["find_chessboard_sb"]],
+    [63, "main", "", "对输入图像执行普通棋盘格检测并报告结果。", ["object_points"]],
+  ],
+  "tools/calibration/convert_keypoints_for_3d.py": [
+    [16, "frame_times", "video", "用 ffprobe 读取原片显示时间戳和视频尺寸并按时间排序。", []],
+    [26, "main", "", "根据原片帧号补时间戳，按标定分辨率换算关节坐标并附置信度。", ["frame_times"]],
+  ],
+  "tools/calibration/correct_camera_motion.py": [
+    [50, "median_background", "path, size", "对多帧取时间中值，降低移动人物对背景匹配的影响。", []],
+    [69, "match_backgrounds", "reference, current", "在标定和打球背景中匹配特征点。", []],
+    [85, "fit_rotation", "p, q, K, D, with_focal", "用稳健最小二乘估计相机转动和可选焦距变化，逐轮筛除离群点。", ["residual"]],
+    [92, "fit_rotation.residual", "x, idx", "将旋转后的射线与观测位置比较，返回供拟合使用的像素尺度差值。", []],
+    [109, "rotation_deg", "R", "用旋转矩阵的迹求等效旋转角，单位为度。", []],
+    [113, "main", "", "分别估计两侧变动，按残差决定是否写出打球视频专用参数。", ["median_background", "match_backgrounds", "fit_rotation", "rotation_deg"]],
+  ],
+  "tools/calibration/extract_video_frame.py": [
+    [10, "main", "", "按命令指定的时间从原视频导出一张静止图像。", []],
+  ],
+  "tools/calibration/generate_charuco_board.py": [
+    [9, "create_board", "", "创建标记字典及 ChArUco 板几何配置，供生成和检测共用。", []],
+    [15, "main", "", "输出可打印的 ChArUco 标定板。", ["create_board"]],
+  ],
+  "tools/calibration/select_chessboard_pairs.py": [
+    [16, "corners", "image, pattern=(9, 6)", "检测预览画面中的整组内角点。", []],
+    [21, "distance", "a, b", "比较两组角点正序与反序的位移中位数，取较小值。", []],
+    [26, "main", "", "在同步预览中找静止且不同的板姿态，换算成左右原片时刻。", ["corners"]],
+  ],
+  "tools/calibration/summarize_pose_2d.py": [
+    [13, "summarize", "path, start, end, threshold", "在共享时间窗内按置信度统计各点检出、缺口及右臂三点同时有效率。", []],
+    [45, "main", "", "读取含 pair_time_s 的试验表并逐文件汇总。", ["summarize"]],
+  ],
+  "tools/calibration/sync_video_audio.py": [
+    [17, "read_audio", "path", "用 FFmpeg 读取音频，统一采样并做带通滤波。", []],
+    [33, "estimate_offset", "left, right, max_offset", "在允许的时延内计算归一化互相关，结合重叠长度选时间差。", ["energy"]],
+    [45, "estimate_offset.energy", "samples, start, length", "用平方和的前缀数组快速求多个重叠窗口的能量。", []],
+    [61, "export_preview", "left, right, left_start, right_start, output", "截取两侧共同时间并输出左右并排的预览。", []],
+    [81, "main", "", "根据人工偏移或自动估计对时，确定两边起点并导出。", ["estimate_offset", "read_audio", "export_preview"]],
+  ],
+  "tools/calibration/triangulate_pose_3d.py": [
+    [14, "read_observations", "path", "读取带时间戳的二维观测，检查帧时间严格递增并列出关节点。", []],
+    [31, "pair_rows", "left_rows, left_times, right_rows, right_times, offset, tolerance", "按时间差为每个左帧选尚未使用且在容差内的最近右帧。", []],
+    [46, "StereoCamera.__init__", "self, calibration", "校验相机参数与米制单位，准备左右投影矩阵。", []],
+    [68, "StereoCamera.triangulate", "self, pixels, max_error", "两侧像素去畸变后求三维点，排除退化、负深度及重投影误差过大的点。", []],
+    [93, "read_pixel", "row, point, threshold, size", "仅接受目标存在、置信度足够且落在画面内的关节像素。", []],
+    [103, "reconstruct", "camera, pairs, points, threshold, max_error", "遍历帧对与关节，输出三维坐标、两侧残差及缺测原因。", ["read_pixel"]],
+    [126, "main", "", "加载两份观测表与标定，执行配对和三角化并保存 CSV。", ["read_observations", "pair_rows", "reconstruct"]],
+  ],
+  "tools/compare_motion.py": [
+    [33, "load_points", "path", "按帧号读入多个点的二维坐标，无效点保留 NaN。", []],
+    [52, "angle", "a, b, c", "计算以第二个实参为顶点的二维夹角。注意核对 FEATURES 的传参顺序。", []],
+    [63, "trunk_lean", "p", "用右肩相对右髋的向量求偏离竖直方向的角度。", []],
+    [79, "fill_short_gaps", "v, max_gap=6", "只在线性插值有两个端点且缺口够短时补值。", []],
+    [95, "smooth", "v, win=13, poly=2", "补短缺口后对足够长的连续段做多项式平滑。", ["fill_short_gaps"]],
+    [117, "segment_swings", "points, fps=60, half=26, distance=30, prominence=400", "在右腕像素速率峰周围截取固定帧数，舍弃越界窗口。", ["smooth"]],
+    [143, "dtw_distance", "x, y, band_frac=0.3", "在指定带宽内寻找最小累积绝对差的路径，并返回路径及归一化距离。", []],
+    [189, "build", "subject_files, feature_names, fps", "加载各人的点位，计算选定特征并切出挥拍窗口。", ["load_points", "smooth", "segment_swings"]],
+    [202, "dtw_matrix", "subjects", "为每对挥拍选一个通道，计算对称距离矩阵，任一方不足 10 个有效值则跳过。", ["_pick_channel", "_fill_nan", "dtw_distance"]],
+    [227, "_pick_channel", "item_a, item_b", "从候选特征中选两拍合计缺失最少的一项。", []],
+    [237, "_fill_nan", "v", "对入选的单条特征序列补齐缺失供 DTW 使用。", []],
+    [243, "summarise", "mat, owner", "区分同一人与不同人的距离，分别统计。", ["stat"]],
+    [251, "summarise.stat", "a", "汇总一组距离，供同人和跨人对照。", []],
+    [258, "plot_matrix", "labels, mat, owner, out", "绘制带挥拍标签的 DTW 距离热图。", []],
+    [275, "plot_som", "subjects, feature_names, out, side=8, iters=8000", "将完整帧的多项特征标准化，PCA 降到二维后训练并还原各特征平面。", []],
+    [320, "main", "", "组织多份逐帧表的 DTW 比较和按帧训练的 SOM 绘图。", ["build", "dtw_matrix", "plot_matrix", "summarise", "plot_som"]],
+  ],
+  "tools/qa/check_shot.py": [
+    [89, "rule", "title", "打印分节标题，区分不同检查项目。", []],
+    [95, "verdict", "level, label, detail=''", "输出检查等级、名称与说明。", []],
+    [100, "probe", "path", "调用 ffprobe 读取画面尺寸、帧率、时长与音轨信息。", []],
+    [129, "read_gray", "path, seconds, count=1, width=960", "从指定秒数起读取若干帧并缩放成灰度数组。", []],
+    [143, "onset_offset", "left, right, max_offset, rate=16000, hop=80", "以声音突然增强的时刻做互相关，给出时间差、峰值和峰值比。", ["envelope"]],
+    [153, "onset_offset.envelope", "path", "对高频音频分窗，提取对数能量上升部分并去均值。", []],
+    [183, "light_check", "path, start, fps, width=480", "在连续画面里量化平均亮度、整体闪烁与横向条纹。", ["read_gray"]],
+    [199, "median_background", "path, duration, samples=15", "在片段各时刻取灰度图的中值，减弱走动人物。", ["read_gray"]],
+    [205, "camera_shift", "first, second", "用背景匹配估计单应变换，报告网格位移、缩放和内点数。", []],
+    [230, "detect_board", "cap, seconds, detector, total_corners, max_scale", "用不同放大倍数检测当前帧，保留最大角点数。", []],
+    [253, "chessboard_corners", "path, seconds, detector", "从原片给定时间提取普通棋盘的完整像素角点。", ["read_gray"]],
+    [263, "pose_distance", "a, b", "在两种角点排列下比较中位位移，抵抗棋盘翻转。", []],
+    [270, "board_times", "left_duration, right_duration, offset, every, limit", "按同步偏移、采样间隔和可选时限列出两片共有的左侧时刻。", []],
+    [283, "ordered_scan", "scan, items, workers", "按输入顺序返回串行或多进程检测结果。", []],
+    [293, "chessboard_sample", "left, right, offset, pattern, t", "检查同一时刻两侧角点，再取左片稍后一帧估计板速。", ["corners", "pose_distance"]],
+    [297, "chessboard_sample.corners", "path, seconds", "固定 OpenCV 随机种子再检测，减少不同进程带来的差异。", ["chessboard_corners"]],
+    [313, "scan_chessboard", "left, right, offset, times, pattern, still_px_s, workers=1", "汇总两侧角点、共同检出时刻和去重后的静止姿态数。", ["ordered_scan", "pose_distance"]],
+    [339, "coverage_cells", "corner_sets, width=1920, height=1080", "统计角点到过九宫格中的多少个区域。", []],
+    [349, "scan_board", "view, max_scale", "扫描单侧各时刻的标定板角点数。", ["detect_board"]],
+    [364, "pose_check", "video, max_frames, start=None", "调用主程序做短时姿态抽检，读回汇总与原始表路径。", []],
+    [395, "visible_times", "raw_csv, keypoint, start, fps", "由有效帧号和起始时间还原某个关节的可见时刻。", []],
+    [404, "both_views_rate", "left_times, right_times, offset, span, fps", "统计指定时段内双机时间接近且关节均可见的比例。", []],
+    [415, "charuco_section", "left, right, offset, times, args", "汇总编码板两侧检测并输出现场检查结论。", ["ordered_scan", "verdict"]],
+    [443, "board_section", "left, right, offset, metas, args", "根据板型选择扫描逻辑，报告覆盖格数和共同静止姿态。", ["rule", "verdict", "board_times", "charuco_section", "scan_chessboard", "coverage_cells"]],
+    [491, "check_shot", "args", "执行 shot，汇总元数据、同步、灯光、标定板和可选姿态检查。", ["rule", "verdict", "probe", "onset_offset", "light_check", "board_section", "pose_check", "visible_times", "both_views_rate"]],
+    [613, "check_calib", "args", "执行 calib，检查标定矩阵、基线、误差与视频适配情况。", ["rule", "verdict", "probe"]],
+    [682, "check_moved", "args", "执行 moved，以同一设备的第一段为参照检测后续构图变化。", ["rule", "probe", "median_background", "verdict", "camera_shift"]],
+    [717, "check_cover", "args", "执行 cover，核对标定板扫过区域是否覆盖球员关节活动范围。", ["rule", "board_area", "verdict", "probe", "pose_check", "keypoint_pixels", "save_cover_image"]],
+    [761, "charuco_corners", "path, seconds, detector", "将不同缩放下的编码板角点还原到原片坐标。", ["read_gray"]],
+    [775, "board_area", "path, every, limit, pattern, board='chessboard'", "根据采样到的板子位置累积覆盖掩码。", ["probe", "pose_distance"]],
+    [799, "keypoint_pixels", "raw_csv, size", "从姿态表收集不同身体部位的有效像素点。", []],
+    [812, "save_cover_image", "path, play, start, mask, points", "将板子覆盖区和球员点位叠加到画面上保存。", ["read_gray"]],
+    [823, "main", "", "解析并校验 shot、moved、cover、calib 子命令参数。", []],
+  ],
+  "tools/qa/make_chessboard_pdf.py": [
+    [27, "px", "mm", "按打印分辨率把毫米换为整数像素。", []],
+    [31, "main", "", "校验纸张尺寸，绘制棋盘、实测刻度与标定参数并输出 PDF。", ["px"]],
+  ],
+  "tools/qa/make_session_forms.py": [
+    [38, "text", "c, x, y, s, font='JP', size=10, color=INK", "设定字体和颜色，在表单指定位置写字。", []],
+    [42, "bi", "c, x, y, ja, zh, size=10.5, zh_size=7.5, color=INK", "排列中日对照的表单说明。", ["text"]],
+    [49, "footer", "c, label", "绘制表单页脚。", ["text"]],
+    [55, "title", "c, ja, zh", "排版表单标题。", ["text"]],
+    [61, "underline", "c, x, y, w", "绘制手写填空线。", []],
+    [66, "questionnaire", "", "生成参与者问卷。", ["title", "text", "bi", "underline", "footer"]],
+    [153, "block", "c, y, k", "绘制一组逐球记录格、成功率与备注栏。", ["text", "underline"]],
+    [194, "machine_panel", "c, top, settings", "按面板顺序绘制四个控制项，可预填档位。", ["text", "underline"]],
+    [224, "record_sheet", "settings=None", "生成包含两组记录和复核代码的打球记录表。", ["text", "underline", "machine_panel", "block"]],
+  ],
+  "tools/qa/test_check_shot.py": [
+    [15, "fake_sample", "left, right, offset, pattern, t", "构造可预测的角点数据，隔离视频读取与调度逻辑。", []],
+    [22, "BoardScanTests.test_cli_defaults_and_overrides", "self", "检查默认扫描参数和手工覆盖是否生效。", []],
+    [33, "BoardScanTests.test_bad_arguments_do_not_start_a_scan", "self", "防止非法参数仍启动扫描。", []],
+    [40, "BoardScanTests.test_overlap_and_exclusive_end", "self", "检查共同时间范围和不含终点的采样规则。", []],
+    [47, "BoardScanTests.test_synchronised_pair_and_motion_probe", "self", "检查左右对时及稍后时刻的板速探测。", []],
+    [55, "BoardScanTests.test_corner_detection_is_independent_of_prior_opencv_random_state", "self", "验证检测不受前一次 OpenCV 随机状态影响。", []],
+    [56, "BoardScanTests.test_corner_detection_is_independent_of_prior_opencv_random_state.random_corners", "*args", "生成随机角点，模拟受随机种子影响的检测器。", []],
+    [68, "BoardScanTests.test_no_board_or_no_overlap_does_not_start_processes", "self", "检查跳过板子或无重叠时不会启动进程。", []],
+    [77, "BoardScanTests.test_charuco_uses_the_same_instant_for_both_cameras", "self", "检查编码板左右采样对齐到相同瞬间。", []],
+    [86, "BoardScanTests.test_serial_and_parallel_keep_order_and_pose_thresholds", "self", "对照串行与并行结果的顺序和姿态筛选阈值。", []],
+  ],
+  "tools/recruit/make_flyer.py": [
+    [34, "sw", "text, font, size", "测量给定字体下的一行文字宽度。", []],
+    [37, "wrap", "text, font, size, width", "按版心宽度换行。", ["sw"]],
+    [49, "para", "c, text, x, y, width, font='JP', size=10.5, leading=None, color=INK, bold=0, align='left'", "绘制段落并返回下一行位置。", ["wrap"]],
+    [62, "heading", "c, text, x, y, width, size=13", "绘制招募材料的小标题。", []],
+    [193, "script_page_header", "c, page_no, total_pages, subtitle", "生成说明稿页头和页码。", []],
+    [209, "render_sections", "c, sections, y, x=46, width=W - 2 * 46", "按顺序排版招募说明的各个小节。", ["heading", "para"]],
+  ],
+  "tools/recruit/make_research_flyer.py": [
+    [53, "sw", "text, font, size", "测量给定字号的文字宽度。", []],
+    [57, "wrap", "text, font, size, width", "按实际宽度将招募文字分行。", ["sw"]],
+    [76, "para", "c, text, x, y, width, font='JP', size=10, leading=None, color=INK", "放置多行说明文字。", ["wrap"]],
+    [86, "heading", "c, text, y, size=13", "绘制分节标题。", []],
+    [95, "figure", "c, path, y, width=None, caption=None", "在说明页放置插图。", ["para"]],
+    [107, "bullet", "c, text, y, size=9.6, color=INK, mark='●', mark_color=ACC", "绘制列表项。", ["para"]],
+    [114, "pipeline", "c, y", "绘制研究流程示意图。", []],
+    [147, "footer", "c, page, total", "输出说明页页脚。", []],
+    [154, "page1", "c, figs", "排版招募资料第一页。", ["heading", "para", "pipeline", "figure", "bullet", "footer"]],
+    [207, "page2", "c, figs", "排版招募资料第二页。", ["heading", "para", "figure", "bullet", "wrap", "footer"]],
+    [282, "main", "", "将两页招募说明写入 PDF。", ["page1", "page2"]],
+  ],
+}
+
+// A rule connects a readable equation to one or more implementations.
+// Format: entry / function name. Entries without a function explain a file or convention.
+const rules=[]
+function rule(targets,title,expression,meaning,example='') {
+  for (const target of targets.split(' ')) {
+    const [id,fn]=target.split('/')
+    rules.push({id,fn,title,expression,meaning,example})
+  }
+}
+rule('main/detection_summary_rows raw','关节检出率 · overall_pct / within_target_pct',
+  '全片检出率 = 100 × V / N\n锁定期间检出率 = 100 × V / L',
+  'V 是锁定目标且该点有效的帧数，N 是全片帧数，L 是目标锁定帧数。最长缺口只在锁定期间累计。',
+  '100 帧里锁定 80 帧，手腕有效 72 帧。两种结果分别为 72% 和 90%。')
+rule('main/assess_keypoint_quality','关键点质量分级',
+  'core ≥ 90% 且缺口 ≤ 5 帧\nusable ≥ 85% 且缺口 ≤ 10 帧\nauxiliary ≥ 75% 且缺口 ≤ 20 帧',
+  '按锁定期间检出率和最长连续缺口，从上往下匹配。其余标 caution。阈值按帧设定，换帧率后代表的时间会变化。')
+rule('select/select_stable_target_fast','连续跟踪与锁定',
+  'cᵢ ← cᵢ + 1 或 0　　i* = argmax cᵢ',
+  '每个 ID 出现则加一，当次有 ID 列表但它未出现则清零。未锁定时，主程序要求最高计数至少为 5。连续出现不能证明该人就是目标选手。')
+rule('person/_landmark_to_record pose sample/extract','裁剪坐标还原 · ROI',
+  'x = x₀ + u × W\ny = y₀ + v × H',
+  'u、v 是裁剪区域内归一化坐标，W、H 是原图中裁剪框宽高，左上角为 (x₀,y₀)。原图横向向右、纵向向下，单位 px。',
+  '裁剪框左端在 350 px，宽 1000 px。u = 0.3 对应原图 x = 650 px。')
+rule('person/process_target_person','重心预览平滑',
+  'C显示 = int(0.6 C前 + 0.4 C当前)',
+  '两点都存在时逐轴截为整数，再判断跳变。CSV 写在这一步之前。手臂的旧平滑辅助函数当前没有在主流程中调用。')
+rule('motion/get_center_of_mass_details','全身二维重心 · COM 与质量覆盖率',
+  'C = Σᵢ mᵢcᵢ / Σᵢ mᵢ\n覆盖率 = Σ可用 mᵢ / Σ全部 mᵢ',
+  'C 的两个求和均只用可见体段。m 是体段质量占比，c 是体段质心。覆盖率低于 0.60 时重心缺测，否则横纵坐标截为整数像素。系数见 SEGMENT_MODEL。')
+rule('motion/_segment_center','体段重心 · 内分点',
+  'cᵢ = Aᵢ + rᵢ(Bᵢ − Aᵢ)',
+  'A、B 分别是近端和远端，r 是质心在该段上从近端起算的位置比例。它与该段的质量占比是两个参数。',
+  '前臂从肘到腕，r = 0.41。肘在 (100,200)，腕在 (200,200)，前臂质心约为 (141,200) px。')
+rule('post/interpolate_short_gaps phase/track metrics/smooth_xy','短缺口线性插值',
+  'pₐ₊ₖ = pₐ + k(pᵦ − pₐ)/(b − a)',
+  'a、b 是缺口两端的有效行，k 是从左端开始的行数。首尾无支撑或缺口过长时保留缺失。分期默认最多补 5 帧，反馈默认 3 个采样点。',
+  '第 1 行 10 px，第 4 行 16 px。中间缺两行时补成 12、14 px。')
+rule('post/smooth_finite_segments phase/track','Savitzky–Golay 局部多项式平滑',
+  '最小化 Σⱼ [xⱼ − p(j)]²\n二阶时 p(j) = a₀ + a₁j + a₂j²',
+  '在局部窗口内用最小二乘拟合，再取目标位置的值。窗口中心记为 0 时取 a₀。分期拟合二阶，连续段太短时缩窗或跳过，不跨 NaN。')
+rule('norm/normalized_point','身体相对坐标 · nx / ny',
+  'qᵢ = (pᵢ − Oᵢ) / Lᵢ',
+  'p 是关节像素，O 是本帧原点，L 是本帧尺度。默认重心和躯干长，缺测时可能回退。查看 normalization_origin 和 normalization_scale_type。结果无量纲。',
+  '腕横坐标比原点靠右 90 px，身体尺度 180 px，nx = 0.5。')
+rule('norm/add_normalized_velocities','归一化速度 · nspeed',
+  'vᵢ = (qᵢ − qᵢ₋₁) / Δ帧号\nsᵢ = ‖vᵢ‖₂',
+  'q 是每帧单独归一化后的坐标。此处速度单位为归一化单位/帧。分期使用原图位置求导后再除以全片躯干尺度，二者不可直接混用。')
+rule('norm/vector_angle','画面方向角 · torso_angle',
+  'φ = atan2(yᴮ − yᴬ, xᴮ − xᴬ) × 180/π',
+  '躯干方向由肩中点指向髋中点，以画面向右为零。肩线角减髋线角后折回 ±180°。与反馈中从竖直方向量的 lean_T3 不同。')
+rule('metrics/angle phase/angle norm/joint_angle elbow/angle som/extract_rows','肘角与膝角 · 二维夹角',
+  'u = A − B　　v = C − B\nθ = arccos[ (u · v) / (‖u‖ ‖v‖) ] × 180/π',
+  '第二点 B 是顶点。肘角用肩、肘、腕，膝角用髋、膝、踝。elbow_T2、elbow_T3、knee_T3 后缀表示取值事件，各脚本输出的关节和事件不同。余弦限于 [−1,1]，退化向量作缺测。二维图像的角度受视角影响。',
+  '两向量垂直时点积为 0，角度是 90°。反向共线时为 180°，对应伸直。')
+rule('phase/analyse metrics/analyse','全片躯干尺度 · torso',
+  'S = (左肩 + 右肩)/2　 H = (左髋 + 右髋)/2\nL = medianᵢ ‖Sᵢ − Hᵢ‖₂',
+  '用平滑后的双肩和双髋中点，取有效帧距离的中位数，单位 px。归一化的腕速以躯干长/秒表示，不能直接读成 m/s。')
+rule('phase/velocity','手腕速度向量与速率 · velocity',
+  'vᵢ ≈ f(pᵢ₊₁ − pᵢ₋₁)/(2L)\nsᵢ = √(vₓ² + vᵧ²)',
+  '等间隔内部帧用中心差分，端点用单侧差分。velocity 先乘帧率 f 得 px/s，analyse 再除以躯干长 L。p 是平滑的手腕像素位置。',
+  '240 fps，跨两帧移动 6 px，L = 180 px。速率为 240 × 6 ÷ 2 ÷ 180 = 4 躯干长/秒。')
+rule('phase/forward_direction','前挥方向与投影速度 · fwd',
+  'uⱼ = vⱼ / ‖vⱼ‖　　fwdᵢ = vᵢ · d',
+  '选高速峰，用最快峰作方向参照，对齐相反向量后取平均并按多数方向定正负，归一化得到 d。投影为负表示向后。没有候选峰时使用画面向右。')
+rule('phase/detect','T1–T4 · 从腕速峰 T3 找前挥起止',
+  'T3 = 前向速度的局部峰\nT2、T4 = 峰前、峰后最靠近过零的位置\nT1 = T2 前搜索窗中 fwd 最小的负值所在帧',
+  '默认峰高和突出度至少为 2 躯干长/秒，峰间隔约 0.8 秒以上。再向两边各搜索 0.7 秒找过零，遇缺测会停。T1 落在搜索边界会被标记。T3 表示前向腕速峰，触拍需要另行确认。')
+rule('phase/analyse sheet','阶段时长 · t_back_s / t_forward_s / t_follow_s',
+  '引拍 = (T2 − T1)/f\n前挥 = (T3 − T2)/f\n随挥 = (T4 − T3)/f\n总时长 t_total_s = (T4 − T1)/f',
+  'T 是分期表从 0 开始的行下标，f 是输入帧率。各段按两个时刻之差计算，单位秒。',
+  '前挥跨 48 个帧间隔，240 fps 时用时 0.20 秒。')
+rule('phase/analyse','峰速、前挥均速与路径长',
+  'peak_speed = s[T3]\nmean_forward_speed = mean(s[T2…T3])\npath_T2_T4 = Σ ‖pᵢ₊₁ − pᵢ‖ / L',
+  'T3 由有方向的 fwd 定位。两个速度字段均读取非负速率 s，均速包含两端。路径长从 T2 加到 T4，单位为躯干长，折返也累计。')
+rule('phase/analyse','重心前移量 · com_shift_T1_T4',
+  'ΔC = (C[T4] − C[T1]) · d / L',
+  '原表重心 C 的首尾位移沿前挥方向 d 投影，正值向前，负值向后。任一端缺测则缺失。与反馈中双髋的最大活动幅度不同。')
+rule('phase/stat fig/variability sheet','均值、样本标准差 SD 与变异系数 CV',
+  'μ = Σxᵢ / n\nSD = √[Σ(xᵢ − μ)² / (n − 1)]\nCV = 100 × SD / |μ|',
+  '只统计有限观测。SD 和原量同单位，CV 是百分比。少于两项时 SD 无法估计，均值为零时不报 CV。CV 图遇到任一可用组 |μ| < SD 时跳过该指标。',
+  '三拍用时 0.18、0.20、0.22 秒，平均 0.20 秒，SD 为 0.02 秒，CV 为 10%。')
+rule('fig/phase_template','相位归一化 · 以 T1–T4 为锚点',
+  'aₖ = 100 × mean[(Tₖ − T1)/(T4 − T1)]',
+  '每拍先求 T2、T3 的相对位置，再跨合格拍取平均。三段各插值 40 个点映射到共同锚点。横轴为百分比，真实秒数仍查分期表。')
+rule('fig/typical_stroke','代表拍 · 四项指标',
+  '选使 Σⱼ |xⱼ − median(xⱼ)| / (σⱼ + 10⁻⁹) 最小的一拍',
+  '比较合格拍的引拍、前挥、随挥时长和峰速，σ 用总体标准差。该拍代表常见表现，选择过程不考虑得分。')
+rule('elbow/cmd_compare fig/bland_altman','Bland–Altman 一致性界限',
+  '横轴 = (模型角 + 人工角)/2\nd = 模型角 − 人工角\n一致性界限 = mean(d) ± 1.96 SD(d)',
+  '单位为度。均差看偏向哪边，界限看差值分散程度。这里用样本标准差，一致性界限不同于均值的置信区间。需要先保证人工和模型对应同一帧。')
+rule('compare/angle','核对旧版 FEATURES 的顶点',
+  'angle(A, B, C) = ∠ABC\n当前“肘” = ∠肘肩腕　“膝” = ∠膝髋踝',
+  '旧比较脚本第 71–74 行将肩或髋放在第二位，和列名指向的关节不一致。若要解释肘、膝本身的夹角，先用关节位于第二位的实现复核。')
+rule('compare/segment_swings','旧版固定窗切拍',
+  's = smooth(f × ‖gradient(p)‖)\n窗口 = [峰帧 − 26, 峰帧 + 26)',
+  '右腕像素速率单位为 px/s。默认每拍取 52 帧，右端不含，帧率改变会改变覆盖时长。该窗口没有 T1–T4 的阶段含义。')
+rule('compare/dtw_distance','动态时间规整 · DTW 距离',
+  'cᵢⱼ = |xᵢ − yⱼ|\nDᵢⱼ = cᵢⱼ + min(Dᵢ₋₁,ⱼ, Dᵢ,ⱼ₋₁, Dᵢ₋₁,ⱼ₋₁)\n距离 = D终点 / 路径点数',
+  'D 表示到该格的最小累积代价。起点取两项绝对差。仅允许左、上和左上三种前驱，带宽至少 6，默认取最长序列长度的 30% 向下取整。先最小化累积代价再除以路径长度。每对只比较缺失最少的一列。',
+  '若最优路径累计角度差为 24°，路径经过 8 格，则返回 3°。')
+rule('compare/plot_som demo','PCA · 主成分投影',
+  'Z = (X − μ)/σ　　P = (Z − Z均值) V₂',
+  'V₂ 的两列是前两个主成分方向。compare_motion 对完整帧做二维投影再训练 SOM。模拟脚本中的 PCA 用于探索。挥拍级 SOM 用 PCA 初始化权重，保留十维输入。')
+rule('sample/extract session/prepare som/extract_rows','抽样表如何回到原片 · source_frame_idx',
+  '原片帧号 = 1 + 4(k − 1)',
+  'k 从 1 开始计数据行，按场次流程每 4 帧取 1 帧。原片从 1 编号。反馈计算时长用 time_s，不能把缓存行号直接代入原片帧率。',
+  '缓存第 10 行对应原片第 37 帧。原片约 240 fps 时，缓存约每秒 60 行。')
+rule('metrics/analyse som/extract_rows','反馈版 T1–T4 · 手腕速率切拍',
+  's = ‖gradient(腕坐标, time_s)‖ / L\nT3 = p　　T1 = T2 = a　　T4 = b\nsₐ、sᵦ < 0.2 sₚ（找到边界时）',
+  'L 为躯干长中位数。取速率峰 p，峰高至少 2.5、突出度至少 1.4（躯干长/秒），峰间隔约 1.3 秒以上。向前找 0.55 秒、向后找 0.45 秒内最近的低速点 a、b。找不到就用窗口边界，SOM 另查边界质量。此处没有单独的引拍段。')
+rule('metrics/analyse som/extract_rows','峰前均速、峰速与时长 · mean_speed / peak_speed',
+  't_forward = tₚ − tₐ　　t_total = tᵦ − tₐ\nmean_speed = Σᵢ (sᵢ + sᵢ₊₁) Δtᵢ / (2 t_forward)\npeak_speed = sₚ',
+  'a、p、b 是起点、速率峰、终点。求和从 a 到 p−1，Δt 是相邻时间戳之差（秒）。梯形积分考虑时间间隔，单位是躯干长/秒。分期表的 mean_forward_speed 则对帧取算术平均。',
+  '三个等间隔点速率为 1、2、5，梯形法均速为 (1+2+2+5)/4 = 2.5，三点算术平均约为 2.67。')
+rule('metrics/analyse som/extract_rows','躯干倾角与骨盆幅度 · lean_T3 / pelvis_x_range / pelvis_y_range',
+  'lean_T3 = atan2(Sₓ − Hₓ, Hᵧ − Sᵧ) × 180/π\n幅度 = 100 × (max H − min H) / L',
+  'S 为肩中点，H 为髋中点。峰时以向上为零，向画面右侧倾斜为正。幅度在整拍区间分别对 H 的横纵坐标计算，单位为躯干长的百分比，不保留方向。')
+rule('metrics/stats report/report','多段视频如何合并均值与 SD',
+  'μ = Σ全部有效拍 xᵢ / n\nSD = √[Σ(xᵢ − μ)² / (n − 1)]',
+  '每个指标独立排除非有限值。按拍汇总，同一个人留下的拍数越多，对合并结果的影响就越大。只有一拍时 SD 缺失。')
+rule('report/curves','双面报告 · 以峰值为零点',
+  'τ = t − tₚ\nx = 100 (Hₓ − Hₓₚ) / L\ny = 100 (Hᵧₚ − Hᵧ) / L',
+  'p 为手腕速率峰，H 为髋中点。纵轴翻转为向上正，单位为躯干长的百分比。曲线在峰前后各 0.3 秒内插值到 121 个等距点，再按时刻汇总中位数和四分位区间。')
+rule('forms/record_sheet feeds','逐球记录 · 目标成功率和上台率',
+  '有效球数 N = 记录总数 − 无效发球数\n目标成功率 = 100 × ○数 / N\n上台率 = 100 × (○数 + T数) / N',
+  '○ 为进目标区，T 为上台但偏离目标。有效来球的失误或空挥仍进分母。12 月 14 日按对角四分之一台判成功。看不清的球留待复核，N 为零时不计算。',
+  '20 球中机器误发 2 球，命中 9 球，另有 6 球上台。成功率为 50%，上台率约 83.3%。')
+rule('report/report','合并两组的返球成功率',
+  '成功率 = 100 × (n₁ + n₂) / (N₁ + N₂)',
+  'n 为 session.json 的 success，N 为 trials。先合并两组计数。视频算法找到的挥拍候选数不参与这个分母。',
+  '第一组 8/10，第二组 9/20。合计 17/30，约 56.7%。')
+rule('som/extract_rows','手腕路径长 · wrist_path',
+  '路径长 = Σᵢ ‖wᵢ₊₁ − wᵢ‖₂ / L',
+  'w 为平滑后的持拍腕坐标，L 为躯干长中位数。从低速起点到终点逐段累加，单位为躯干长。加上反馈流程的 9 项指标构成十维输入。')
+rule('som/quality review/quality','挥拍质量筛选 · qc',
+  '可见率 = 原始有效行数 / 区间行数\n缺口时长 = 连续无效行数 / 采样帧率',
+  '持拍侧膝、踝可见率至少 85%，腕、肘、双髋、双肩至少 90%。各点在峰时有效，连续缺口不超过 0.0501 秒。两端速率均低于峰值的 20%，相邻时间戳间隔不超过 0.05 秒。')
+rule('review/apply_review som/apply_review','哪些拍进入模型 · included',
+  '默认 = 质量通过 且 (keep 或 pending)\n仅确认 = 质量通过 且 keep',
+  '按 pid、block、video、peak_frame 四项对应复核记录。drop 始终排除，keep 不能覆盖质量失败。训练至少要两人，每人至少保留两拍。')
+rule('som/standardize','十维特征标准化 · z-score',
+  'μⱼ = Σᵢ xᵢⱼ / n　　σⱼ = √[Σᵢ(xᵢⱼ − μⱼ)² / n]\nzᵢⱼ = (xᵢⱼ − μⱼ) / σⱼ',
+  '将所有纳入的拍放在一起，每列 j 单独计算总体标准差，分母为 n。这样秒、角度、躯干长可以放在同一个距离里。σ 小于 10⁻¹⁰ 的列会使训练停止。',
+  '某拍峰速 6，全体均值 5、标准差 0.5，则 z = 2。')
+rule('som/fit plots/render','最佳匹配单元 · BMU 与量化误差 QE',
+  'dᵢⱼ = √[Σₖ (zᵢₖ − wⱼₖ)²]\nbᵢ = argminⱼ dᵢⱼ　　QE = meanᵢ dᵢ,bᵢ',
+  'z 是一拍的标准化特征，w 是节点权重，k 遍历特征。MiniSom 使用六边形网格、PCA 初始化、高斯邻域，初始 σ 为 2、学习率为 0.5。距离最近的节点代表这一拍，QE 表示平均匹配误差。',
+  '一拍到三个节点的距离为 1.2、0.4、0.9，就落在第二个节点，贡献误差 0.4。')
+rule('som/fit','拓扑误差 TE 与空节点比例',
+  'TE = 1 − 相邻的前两名节点对数 / 拍数\nempty = 1 − 被命中过的节点数 / 总节点数',
+  '为每拍找特征距离最小和次小的节点。两节点的六边形地图坐标相距约 1 算相邻。TE 和 empty 都是比例，观察地图是否保留邻近关系、是否过于稀疏。')
+rule('som/stability','多次训练的稳定性 · Spearman 秩相关',
+  'dᵣ(i,j) = ‖坐标(bᵣᵢ) − 坐标(bᵣⱼ)‖₂\nρᵣₛ = corr(rank(dᵣ), rank(dₛ))\n稳定性ᵣ = meanₛ≠ᵣ ρᵣₛ',
+  '每次训练 r 都列出所有不重复拍对的地图直线距离，再比较排序。每个尺寸选平均相关最高的种子作为代表，最终使用预先指定的主尺寸。整体旋转或镜像不改变这些距离。')
+rule('som/group_distances plots/render','人内与人间距离 · mean_distance',
+  'D(A,B) = meanᵢ∈A,ⱼ∈B ‖zᵢ − zⱼ‖₂',
+  '这里使用标准化特征空间的欧氏距离。两人之间遍历全部跨人拍对，同一个人只取 i < j。距离本身不表示技术高低。',
+  '甲有 3 拍，乙有 4 拍，跨人比较共 12 对。甲自己有 3 对。')
+rule('som/run plots/render','邻居差异 · U-matrix 与节点原单位',
+  'Uⱼ = meanₖ∈邻居(j) ‖wⱼ − wₖ‖₂\n原单位权重 = w × σ + μ',
+  '地图直线距离约为 1 的节点互为邻居。U 越大，周围节点的特征差别越明显。model.npz 存标准化权重，nodes.csv 已还原各特征的单位。')
+rule('track/link_balls','跨帧连球 · 位置预测',
+  '预测位置 = 上个位置 + 速度 × Δ帧\n预测误差 = ‖实测位置 − 预测位置‖₂ / 球直径',
+  '速度从轨迹近期点估计。先限制位移，再结合预测误差、跳过的帧数和检测分数挑选连接。长度除以画面中的球直径，便于适应不同拍摄距离。')
+rule('track/find_hits','触球候选 · 分段直线拟合与转折角',
+  'P(δ) = c + a min(δ, 0) + b max(δ, 0)\nu = fa　　v = fb\ncos θ = (u · v) / (‖u‖ ‖v‖)',
+  'δ 是相对候选帧的帧差。最小二乘拟合共用交点 c 的来球与出球轨迹。f 为帧率，两侧速率都至少 15 个球直径/秒，方向余弦 ≤ 0.25，最大残差 ≤ 0.52 个球直径。')
+rule('track/find_hits','触球候选 · cost 怎么排序',
+  'cost = e + 0.16d + 0.10 cos θ + 0.04 |k − i|',
+  'e 为轨迹最大残差，d 为球心与拍面检测中心距离，均用球直径表示，d 不超过 2.25。k 和 i 是拍面帧与球路转折帧。代价越低越先保留，不能解释成触球概率。')
+rule('track/proximity_status','球与拍面是否先近后远 · proximity_status',
+  'dᵢ = ‖球心ᵢ − 拍面中心ᵢ‖₂\nmin(前段距离中位数, 后段距离中位数) ≥ d最近 + 0.15D',
+  '只查转折前后约 40 ms 内同帧检出的点。近处取转折前后约 10 ms 内的最小距离，不能超过 2.25 个球直径 D。转折和最近点两者之前、两者之后都至少要有 2 次观测，否则标为 missing。')
+rule('audio/measure_peak','击球声的高频能量 · audio_contrast_db',
+  'Aᵢ = √[Σₖ xᵢₖ² / 48]\n对比度 = 20 log₁₀(A峰 / max(median(A), 10⁻⁶))',
+  '高通滤波后，每 1 ms 有 48 个样本。搜索中心前后各 100 ms 内取最强峰。要求比中位值高至少 10 dB。相隔至少 15 ms 且相差不足 3 dB 的竞争峰标为 ambiguous。')
+rule('audio/match_peaks hits/run','击球声与转折的时差 · audio_residual_ms',
+  '延迟ᵢ = 1000 (t声峰 − t转折)\n偏移 = median(清晰峰的延迟)\n残差ᵢ = 延迟ᵢ − 偏移',
+  '正值代表声音晚。至少 4 个独立清晰峰，且至少三分之二落在中位数的容差内，才采用自动偏移。默认容差 min(1000 / fps, 10) ms。手动指定偏移时以它为准。残差小只说明时序吻合。',
+  '假设声音晚 33 ms，整段校正值为 32 ms，残差就是 +1 ms。')
+rule('hits/make_events','候选触球相对 T3 的时间 · after_peak_ms',
+  'frame_idx = i + 1\nafter_peak_ms = 1000 (tᵢ − tₜ₃)',
+  'i 和分期 T3 都从 0 开始，导出帧号从 1 开始。只关联时间差不超过 0.25 秒的最近 T3。正值表示球路转折较晚，仍需人工确认。',
+  '候选在 3.120 秒，T3 在 3.100 秒，得到 +20 ms。')
+rule('align/aligned_rows','以确认击球帧为零 · relative_ms',
+  'relative_frame = j − i\nrelative_ms = 1000 (tⱼ − tᵢ)',
+  'i 是人工确认的击球帧，j 是附近的帧。毫秒差按原片时间戳计算。负值表示击球之前，超出原片范围的部分不补造数据。')
+rule('sync/estimate_offset','音频互相关 · offset 的正负号',
+  'Δ = t左 − t右\nr = Σxy / √max[(Σx²)(Σy²), 1]\n得分 = r × 重叠长度 / 较短音轨长度',
+  '对每个允许的时间差，取重叠区滤波波形 x、y 计算相关。按加权得分选峰，返回原相关值与秒数。找右片对应画面用左片时间减 Δ。',
+  '同一声音在左片第 5.20 秒、右片第 5.00 秒，Δ 为 +0.20 秒。左片 8.00 秒对应右片 7.80 秒。')
+rule('qa/onset_offset','现场同步复查 · 声音起始包络',
+  'Lᵢ = ln(1 + √mean(xᵢ²))\naᵢ = max(Lᵢ − Lᵢ₋₁, 0)',
+  'xᵢ 是高通滤波后的小段音频。只保留变响部分，减去均值后做互相关，再对峰顶插值。默认每段 80 个采样点，采样率 16000 Hz，即 5 ms。可和波形法交叉核对。')
+rule('qa/light_check','画面闪烁 · ripple',
+  'ripple = 100 × SD(m − MA₅(m)) / max(mean(m), 1)',
+  'm 是每帧灰度均值，MA₅ 是五帧滑动平均。差值去掉首尾各两帧再求总体标准差，结果以百分比表示。')
+rule('qa/pose_distance pairs/distance','棋盘姿态差 · 角点位移',
+  'd = min[medianᵢ ‖Aᵢ − Bᵢ‖, medianᵢ ‖Aᵢ − B倒序ᵢ‖]',
+  'A、B 是两次检测的角点列表。正序、逆序各算一次对应点距离中位数，取较小者，避免角点编号整体反向造成假位移。单位 px。')
+rule('qa/chessboard_sample','棋盘是否静止 · 角点移动速度',
+  'v = d(左片 t, 左片 t + 0.1 s) / 0.1 s',
+  '先在两机对应时刻找到棋盘，再用左片后续画面估算角点中位速度，单位 px/s。后续检测失败时无法判为静止。')
+rule('qa/both_views_rate','双机同时可见率',
+  '匹配条件　minⱼ |t左 − (t右ⱼ + Δ)| ≤ 0.5/f\n可见率 = 100 × 匹配数 / max(窗口秒数 × f, 1)',
+  'Δ 为左减右的时间差，f 为帧率。统计半帧以内两边都能看到目标点的比例。是否能通过三角化还要看几何误差。')
+rule('board/px','棋盘格数、内角点与打印分辨率',
+  '内角点数 = (横向格数 − 1) × (纵向格数 − 1)\n打印像素 = round(毫米数 × DPI / 25.4)',
+  '普通棋盘按内角点设置 pattern-size。打印脚本使用 600 DPI。标定输入的格边长应按实际打印结果测量。',
+  '横 10 格、纵 7 格，输入 9 × 6 个内角点，共 54 个。')
+rule('cal/mono','标定重投影均方根误差 · RMS',
+  'RMS = √[Σᵢ ‖pᵢ − π(Xᵢ)‖₂² / N]',
+  'p 是检测到的角点像素，π(X) 是由相机模型投影回画面的角点，N 为点观测数。单机和双机分别报告像素误差。棋盘拟合误差无法直接换算成手腕位置误差。')
+rule('cal/calibrate','双机外参与基线长度',
+  'X右 = R X左 + T\n基线长度 = ‖T‖₂',
+  '先分别估计内参与畸变，再固定内参做双目标定。R 是左到右的旋转矩阵，T 是平移向量。stereo.json 用米记录平移，实际尺度依赖标定板尺寸。')
+rule('fix/rotation_deg','机位转角 · rotation_deg',
+  'θ = arccos[clip((tr(R) − 1)/2, −1, 1)] × 180/π',
+  'R 由静态背景匹配估计，tr 为矩阵对角线之和。得到的是整体旋转角大小。拟合假定相机中心固定，移位带来的视差不能靠这个角度消除。')
+rule('convert/main','逐帧时间戳与标定分辨率',
+  'i = frame_idx − 1　　tᵢ = 排序后的 PTS[i]\nx′ = x × W标定 / W原片\ny′ = y × H标定 / H原片',
+  'PTS 是帧显示时间（秒）。使用标定分辨率时按宽高比例换算坐标。仅缩放像素无法补偿裁剪、视场改变或机位移动。')
+rule('summary/summarize','双视角试验表 · 关键点覆盖率',
+  'all% = 100 × 有效行数 / 时间窗行数\nmax_gap = 最长连续无效行数',
+  '在 pair_time_s 窗口内，跟踪 ID 存在且置信度达标才算有效。right_arm_all_three 要求右肩、肘、腕同一行都有效。此处检查二维表。')
+rule('tri/pair_rows','左右帧怎样配对 · 时间容差',
+  't预期 = t左 − Δ\nδ = t右 − t预期　　|δ| ≤ 容差',
+  '按时间向前匹配最近且未使用的右帧，Δ 是左减右的同步偏移（秒）。脚本默认容差 12 ms，命令行可另设。时间差小也可能存在系统性的同步偏差。')
+rule('tri/triangulate','双目三角化 · 齐次坐标',
+  'x左 ∼ [I | 0] Xₕ　　x右 ∼ [R | T] Xₕ\nX = (Xₕ₁, Xₕ₂, Xₕ₃) / Xₕ₄',
+  '左右像素先去畸变，得到归一化成像坐标 x。∼ 表示相差非零倍数，I 为单位矩阵。求齐次点后除以第四分量，得到左相机坐标系中的三维点。分母接近零或任一相机下深度非正时舍弃。')
+rule('tri/triangulate','三维点的重投影误差 · reprojection_error',
+  'e左 = ‖π左(X) − p左‖₂\ne右 = ‖π右(X) − p右‖₂\nmax(e左, e右) ≤ 阈值',
+  '把三维点按各自内参、畸变和外参投影回原图，对比观测像素。脚本默认阈值为 8 px。它检查两视角的一致性，无法保证两侧都找对了关节。',
+  '左右误差分别是 2 px 和 9 px。按默认值，右侧超限，该点不保留。')
+rule('examples tri/reconstruct','三维右臂完整率 · 按配对帧统计',
+  '完整率 = 100 × 肩肘腕全部 ok 的帧数 / 已配对帧数',
+  '用输出表按 left_frame 分组后统计，分母排除没有配到右片的帧。它表示三点同时可用的比例，不能用来说明动态精度。',
+  '项目已有结果中，12 月 7 日为 5936/7990，约 74.3%。12 月 8 日为 3884/8545，约 45.5%。')
+rule('video/build_command','两段视频统一播放时长',
+  '新时间戳 = (原时间戳 − 片段起点) × 目标时长 / 原片段时长',
+  'FFmpeg 通过 setpts 按比例拉伸整段时间。适合并排回看，不会自动让中间的触球或速度峰对齐。')
+rule('phase/analyse','分期质量 · wrist_valid_ratio 与 quality',
+  '腕检出率 = T1 至 T4 原始有效帧数 / (T4 − T1 + 1)',
+  '分母包含首尾两帧，补出来的点不算原始检出。默认至少 90%。事件缺失、区间内残留长缺口、引拍或前挥短于两个帧间隔、T1 落在搜索边界都会留下标记。')
+rule('phase/analyse','平滑窗口对峰速的影响 · peak_speed_alt_window',
+  'peak_speed_alt_window = max s另一个窗口[T3−3 … T3+3]',
+  '用另一种平滑窗计算速率，只在原 T3 前后各三帧内找最大值。默认主窗 0.10 秒，对照窗 0.217 秒。对照值同时受平滑和取峰范围影响。')
+rule('elbow/cmd_compare','人工点与模型点的距离 · err_wrist_px',
+  'eᵢ = √[(x模型 − x人工)² + (y模型 − y人工)²]\n腕误差（躯干长）= median(e腕) / L',
+  '肩、肘、腕分别算同一图像中的像素距离，再按组取中位数。e 始终非负，不能表示角度差的正负方向。')
+rule('som/run','特征间相关 · correlation.csv',
+  'r = Σ(xᵢ − x̄)(yᵢ − ȳ) / √[Σ(xᵢ − x̄)² Σ(yᵢ − ȳ)²]',
+  '在纳入的拍中比较两列特征，用 Pearson 相关衡量线性关系。另做的八维敏感性分析去掉 mean_speed 和 t_forward，再用距离排序的相关比较地图。')
+rule('motion/is_valid_jump person/process_target_person','重心轨迹的跳变过滤',
+  'd = ‖C新 − C前‖₂\n保留条件　d ≤ max(120, 1.15 × 身体尺度)',
+  '预览中对平滑后的点判断，距离单位 px。身体尺度取可用肩宽和躯干长的较大值，没有可用值时取裁剪框长边的 18%。单独调用 is_valid_jump 的默认上限为 150 px，主程序会传入上式的动态上限。')
+rule('phase/odd_frames','平滑窗的秒数怎样换成帧数',
+  'n = max(5, round(秒数 × 帧率))\n窗口帧数 = n 为偶数时取 n + 1，否则取 n',
+  '使用奇数窗可让目标帧处于窗口中心。窗口按帧率换算，实际处理短连续段时还会缩小。',
+  '0.10 秒 × 240 fps = 24 帧，调整后使用 25 帧。')
+rule('som/fit','SOM 如何学习 · 高斯邻域与权重更新',
+  'hⱼ = exp[−‖rⱼ − rᵦ‖² / (2σ²)]\nwⱼ ← wⱼ + η hⱼ (z − wⱼ)\nη = 0.5 / (1 + 2t/N)　σ = 2 / (1 + 2t/N)',
+  '对一拍 z，先找到最佳节点 b。r 是地图坐标，越靠近 b 更新越大。t 是从 0 开始的迭代次数，N 为总步数。这里按当前环境 MiniSom 的默认衰减与脚本的初值计算。',
+  '第一步在最佳节点上 h = 1，η = 0.5。某维的权重原来为 0，输入为 2，更新为 1。')
+rule('qa/scan_chessboard','怎样算一种新的静止棋盘姿态',
+  'v ≤ 30 px/s 且对每个已选姿态 k\nmax(d左ₖ, d右ₖ) ≥ 20 px',
+  '两机同一时刻都要找到棋盘。v 用左片估计，d 是同侧角点的中位位移。这里给出 1080p 尺度下的默认值，速度上限可以用 --still 修改。')
+rule('chess/object_points','棋盘角点的三维坐标',
+  'X(i,j) = (i × s, j × s, 0)',
+  '普通棋盘从首个内角点起按列 i、行 j 编号，s 为方格边长。板面取 Z = 0。生成的角点用于标定，输入格边长的单位决定三维坐标的单位。',
+  '普通棋盘格边为 0.070 m，从 0 编号的第 2 列、第 3 行对应 (0.140, 0.210, 0) m。')
+rule('fix/residual','纯旋转拟合的背景残差',
+  'X = R (pₓ, pᵧ, 1)ᵀ\ne = fₓ ‖s (X₁, X₂) / X₃ − q‖₂',
+  'p 与 q 是去畸变后对应的背景点，s 是可选的焦距缩放，不校正时取 1。自动模式下，任一侧焦距变化超过 0.5% 就启用。fₓ 用于换回近似像素单位。残差小只能说明这些背景点符合所用模型。')
+rule('char/create_board check/main','ChArUco 板的格数和内角点',
+  '内角点总数 = (5 − 1) × (7 − 1) = 24\n标记与格子的边长比 = 22 / 30 ≈ 0.733',
+  '项目固定为 5 × 7 格，格边 30 mm，标记边长 22 mm。要区分格数、可检测的内角点数和实际检出的标记数。')
+
+const functionCount=Object.values(functionsByFile).flat().length
+const topicCount=new Set(rules.map(r=>r.title)).size
+const warnings={
+  compare:'核对顶点　FEATURES 中“肘”和“膝”的第二个参数分别是肩、髋。解释旧版 DTW 或 SOM 前，请先核对所用特征。',
+  elbow:'核对帧号　取图时第一帧为 0，主程序逐帧表从 1 开始。cmd_compare 目前用同一个数字查表，可能比图片早一帧。'
+}
+const references={}
+for (const [id,item] of Object.entries(entries)) {
+  const files=Object.keys(functionsByFile).filter(path=>path===item.file ||
+    (['slides','flyer'].includes(id) && path.startsWith(item.file)))
+  const functions=files.flatMap(path=>functionsByFile[path].map(([line,name,args,note,calls])=>({
+    line,name,args,note,calls,path,short:name.split('.').at(-1),
+    search:[name,note,args,path].map(normalize)
+  })))
+  // Two workflows may open the same file, e.g. candidate detection and confirmation.
+  const formulas=rules.filter(r=>r.id===id || (r.fn && entries[r.id].file===item.file))
+    .filter((r,i,all)=>all.findIndex(other=>other.title===r.title)===i)
+    .map(r=>({...r,search:[r.title,r.expression,r.meaning,r.fn||'',r.example].map(normalize)}))
+  references[id]={functions,formulas}
+}
+function lookup(query) {
+  const key=normalize(query).replace(/\(\)$/,'').replace('函数索引','函数').replace('公式速查','公式')
+  const mode=key.includes('公式') ? 'formulas' : key.includes('函数') ? 'functions' : ''
+  const terms=key.replace(/公式|函数/g,' ').split(/\s+/).filter(Boolean)
+  return {mode,terms}
+}
+function matchScore(row,terms) {
+  let score=0
+  for (const term of terms) {
+    const i=row.search.findIndex(field=>field.includes(term))
+    if (i<0) return Infinity
+    if (row.short && [row.search[0],normalize(row.short)].includes(term)) continue
+    score+=1+i
+  }
+  return score
+}
+// In "公式 SOM 标准化", SOM identifies the file and 标准化 selects a card.
+function referenceTerms(id,terms) {
+  if (terms.length<2) return terms
+  const scope=normalize([entries[id].file,entries[id].title,tags[id]].join(' '))
+  const keywords=terms.filter(t=>!scope.includes(t))
+  return keywords.length ? keywords : terms
+}
+function matchesFor(id,query) {
+  const {mode,terms:allTerms}=lookup(query)
+  const terms=referenceTerms(id,allTerms)
+  const ref=references[id]
+  const results={}
+  for (const type of ['functions','formulas']) {
+    if (!terms.length || !ref[type].length) continue
+    const matches=ref[type].map(row=>({row,score:matchScore(row,terms)}))
+      .filter(hit=>Number.isFinite(hit.score)).sort((a,b)=>a.score-b.score)
+    if (matches.length) results[type]=matches[0]
+  }
+  if (!mode && results.functions?.score===0) return {mode:'functions',...results.functions}
+  if (mode) return {mode,...results[mode]}
+  // Keep the familiar workflow shortcuts on their overview tab.
+  if (preferred.has(normalize(query))) return {}
+  if (results.formulas?.score===1) return {mode:'formulas',...results.formulas}
+  if (results.functions?.score===1) return {mode:'functions',...results.functions}
+  return {}
+}
+function renderReference(id,mode,target) {
+  const {functions,formulas}=references[id]
+  const isCode=mode==='functions'
+  const rows=references[id][mode]
+  const area=element('div')
+  area.className='reference'
+  const terms=referenceTerms(id,lookup(search.value).terms)
+  const ranked=rows.map(row=>({row,score:row===target ? -1 : terms.length ? matchScore(row,terms) : Infinity}))
+    .sort((a,b)=>a.score-b.score)
+  const matched=ranked.filter(r=>Number.isFinite(r.score)).length
+  const help=isCode ? '展开看参数和关联公式。L 表示源码行号，调用只列能直接识别的同文件函数。' :
+    '按当前脚本的算法和默认参数整理。示例用于说明计算，实测数据另有标注。'
+  area.append(element('small',(matched && matched<rows.length ? '相关 '+matched+' 项排在前面。' : '') + help))
+  function actions(parent,label,list,nextMode) {
+    if (!list.length) return
+    const bar=element('div')
+    bar.className='row'
+    bar.append(element('small',label))
+    for (const row of list) {
+      const name=nextMode==='functions' ? row.name+'()' : row.title
+      bar.append(button(name,()=>show(id,true,nextMode,row)))
+    }
+    parent.append(bar)
+  }
+  let previousPath
+  for (const {row,score} of ranked) {
+    const card=element(isCode ? 'details' : 'article')
+    if (row===target || (!target && matched<rows.length && Number.isFinite(score))) card.className='found'
+    if (isCode) {
+      if (row.path!==previousPath && row.path!==entries[id].file) {
+        const a=fileLink(row.path)
+        a.className='source'
+        area.append(a)
+      }
+      previousPath=row.path
+      const summary=element('summary')
+      summary.append(element('small','L'+row.line),element('code',row.name+'()'),element('span',row.note))
+      card.append(summary,element('small','函数与参数'),element('code',row.name+'('+row.args+')'))
+      actions(card,'相关公式',formulas.filter(r=>r.fn===row.short),'formulas')
+      const calls=row.calls.map(name=>functions.find(f=>f.path===row.path && f.short===name))
+      actions(card,'调用',calls,'functions')
+      actions(card,'被调用于',functions.filter(f=>f.path===row.path && f.calls.includes(row.short)),'functions')
+      card.open=row===target || (!target && score===0 && row===ranked[0].row)
+    } else {
+      const equation=element('div',row.expression)
+      equation.className='equation'
+      card.append(element('h3',row.title),equation,element('p',row.meaning))
+      if (row.example) {
+        const example=element('p',(row.example.startsWith('项目已有结果') ? '本机记录　' : '示例　')+row.example)
+        example.className='example'
+        card.append(example)
+      }
+      actions(card,'对应函数',functions.filter(f=>f.short===row.fn),'functions')
+      // Link related explanations without implying a function call across scripts.
+      const origin=rules.find(r=>r.title===row.title && r.fn)
+      if (origin && entries[origin.id].file!==entries[id].file) {
+        const link=button('同一公式 · '+entries[origin.id].file.split('/').at(-1)+' / '+origin.fn+'()',()=>{
+          search.value='函数 '+entries[origin.id].file+' '+origin.fn
+          queryMap()
+          show(origin.id,true,'functions',references[origin.id].functions.find(f=>f.short===origin.fn))
+        })
+        link.dataset.source=origin.id
+        link.dataset.function=origin.fn
+        const bar=element('div')
+        bar.className='row'
+        bar.append(link)
+        card.append(bar)
+      }
+    }
+    area.append(card)
+  }
+  aside.append(area)
+}
+
 const search = document.querySelector('input')
 const nav = document.querySelector('nav')
+const home = document.querySelector('#home')
+const main = document.querySelector('main')
 const tree = document.querySelector('#tree')
 const hint = document.querySelector('#hint')
 const aside = document.querySelector('aside')
-let route = 0
+const mobile = matchMedia('(max-width:760px)')
+let speaking = false
+let current = -1
 function element(tag, text) {
   const node = document.createElement(tag)
-  node.textContent = text
+  if (text !== undefined) node.textContent = text
   return node
 }
-let speaking = false
-function show(id, scroll = false) {
+function button(label, action) {
+  const b = element('button',label)
+  b.type = 'button'
+  b.onclick = action
+  return b
+}
+function fileLink(path,label=path) {
+  const a = element('a',label)
+  a.href = '../' + path
+  a.target = '_blank'
+  a.rel = 'noopener'
+  return a
+}
+function contains(rows,id) {
+  return rows.some(([key,label,...children]) => key === id || contains(children,id))
+}
+function go(index,id) {
+  const hash = index < 0 ? '#home' : '#' + routes[index][4][0][0] + '/' + (id || routes[index][4][0][0])
+  if (location.hash === hash) loadRoute()
+  else location.hash = hash
+}
+function relatedRoute(id) {
+  if (current >= 0 && contains(routes[current][4],id)) return current
+  const start = routes.findIndex(r => r[4][0][0] === id)
+  return start < 0 ? routes.findIndex(r => contains(r[4],id)) : start
+}
+function show(id,scroll=false,mode='',target=null) {
   const item = entries[id]
-  tree.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed',button.dataset.id === id))
-  aside.replaceChildren(element('small','文件说明'),element('h2',item.title))
-  const source = element(id === 'raw' ? 'code' : 'a',item.file)
-  if (id !== 'raw') {
-    source.href = '../' + item.file
-    source.target = '_blank'
+  const {functions,formulas}=references[id]
+  if (!mode) mode=matchesFor(id,search.value).mode || (speaking ? 'ja' : 'zh')
+  tree.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',b.dataset.id === id))
+  const local = item.file.startsWith('analysis_outputs/')
+  const kind = local ? '本机数据 · 未随代码保存' : id.endsWith('Test') ? '自动测试' :
+    ['demo','hands','traj','test'].includes(id) ? '独立演示' : item.file.endsWith('.py') ? '源代码' : '文件说明'
+  aside.replaceChildren(element('small',kind),element('h2',item.title))
+  aside.scrollTop=0
+  const modes=element('div')
+  modes.className='row tabs'
+  const tabs=[['zh','中文说明'],['ja','日语问答']]
+  if (formulas.length) tabs.push(['formulas','公式 · '+formulas.length])
+  if (functions.length) tabs.push(['functions','函数 · '+functions.length])
+  for (const [key,label] of tabs) {
+    const b=button(label,()=>{
+      if (key==='ja' || key==='zh') speaking=key==='ja'
+      show(id,false,key)
+      aside.querySelector('.tabs [aria-pressed=true]').focus({preventScroll:true})
+    })
+    b.setAttribute('aria-pressed',mode===key)
+    b.dataset.mode=key
+    modes.append(b)
   }
-  const modes = element('div','')
-  modes.className = 'row'
-  for (const [mode, label] of [[false,'中文说明'],[true,'日语问答']]) {
-    const button = element('button',label)
-    button.setAttribute('aria-pressed',mode === speaking)
-    button.onclick = () => {
-      speaking = mode
-      show(id)
-      aside.querySelectorAll('button')[Number(mode)].focus()
-    }
-    modes.append(button)
+  aside.append(id==='raw' ? element('code',item.file) : fileLink(item.file),modes)
+  if (warnings[id]) {
+    const notice=element('p',warnings[id])
+    notice.className='notice'
+    aside.append(notice)
   }
-  aside.append(source,modes)
-  if (speaking) {
-    const speech = element('div','')
+  if (mode==='functions' || mode==='formulas') {
+    renderReference(id,mode,target)
+  } else if (mode==='ja') {
+    const speech = element('div')
     speech.className = 'speech'
     speech.lang = 'ja'
-    const more = element('details','')
+    const more = element('details')
     more.append(element('summary','追加の質問　' + item.followUp),element('p',item.detail))
     speech.append(element('strong',item.question),element('p',item.answer),more)
     aside.append(speech)
   } else {
     aside.append(element('p',item.note))
+    if (item.file.endsWith('.py') && !functions.length) aside.append(element('small','该演示从文件顶部顺序执行，没有单独定义函数。'))
+    const list = element('dl')
+    list.append(element('dt','需要什么'),element('dd',item.input),element('dt','得到什么'),element('dd',item.output))
+    aside.append(list)
   }
-  const list = element('dl','')
-  if (!speaking) list.append(element('dt','需要什么'),element('dd',item.input),element('dt','得到什么'),element('dd',item.output))
-  if (item.symbols) {
-    const symbols = element('dd','')
-    symbols.append(element('code',item.symbols))
-    list.append(element('dt','在文件里搜'),symbols)
+  if (examples[id]) {
+    const row=element('div')
+    row.className='row'
+    for (const [label,file] of examples[id]) row.append(fileLink('analysis_outputs/'+file,label))
+    aside.append(element('small','本机示例 · 仅在有对应数据时可用'),row)
   }
-  aside.append(list)
-  const related = element('div','')
-  related.className = 'row'
-  for (const next of links[id] || ['main']) {
-    const button = element('button',entries[next].file.split('/').pop())
-    button.onclick = () => {
-      const index = routes.findIndex(r => contains(r[2], next))
-      openRoute(index, next)
-      if (matchMedia('(max-width:760px)').matches) aside.scrollIntoView({block:'start'})
+  if (commands[id] || item.symbols) {
+    const more = element('details')
+    more.append(element('summary',commands[id] ? '命令示例与代码定位' : '代码定位'))
+    if (commands[id]) {
+      more.append(element('small','从项目根目录运行。替换示例路径、编号和拍摄参数，输出请用新目录。'),
+        element('code','.venv/bin/python '+commands[id]))
     }
-    related.append(button)
+    if (item.symbols) more.append(element('small','在文件里搜'),element('code',item.symbols))
+    aside.append(more)
   }
-  aside.append(element('small','相关文件'),related)
-  if (scroll && matchMedia('(max-width:760px)').matches) aside.scrollIntoView({block:'start'})
-}
-function contains(rows,id) {
-  return rows.some(([key,label,...children]) => key === id || contains(children,id))
+  const related=element('div')
+  related.className='row'
+  for (const next of links[id] || ['main']) {
+    related.append(button(entries[next].title,()=>go(relatedRoute(next),next)))
+  }
+  aside.append(element('small','相关功能'),related)
+  const back=button('↑ 返回列表',()=>main.scrollIntoView({block:'start'}))
+  back.className='mobile'
+  aside.append(back)
+  if (scroll && mobile.matches) aside.scrollIntoView({block:'start'})
+  if (target) aside.querySelector('.tabs [aria-pressed=true]').focus({preventScroll:true})
 }
 function branch([id,label,...children]) {
-  const item = entries[id]
-  const li = element('li','')
-  const button = element('button','')
-  button.className = 'node'
-  button.dataset.id = id
-  const name = element('span','')
+  const item=entries[id]
+  const li=element('li')
+  const b=button('',()=> {
+    if (search.value.trim()) show(id,true)
+    else if (b.getAttribute('aria-pressed')==='true') show(id,true)
+    else {
+      history.pushState(null,'','#'+routes[current][4][0][0]+'/'+id)
+      show(id,true)
+    }
+  })
+  b.className='node'
+  b.dataset.id=id
+  const name=element('span')
   name.append(element('b',item.title),element('code',item.file.replace(/\/$/,'').split('/').pop()))
-  button.append(name,element('span',label))
-  button.onclick = () => show(id,true)
-  li.append(button)
+  b.append(name,element('span',label))
+  li.append(b)
   if (children.length) {
-    const list = element('ul','')
+    const list=element('ul')
     list.append(...children.map(branch))
     li.append(list)
   }
   return li
 }
-function openRoute(index, id) {
-  route = index
-  search.value = ''
-  const [,description,rows] = routes[index]
-  hint.textContent = description
-  Array.from(nav.children).forEach((button,i) => button.setAttribute('aria-pressed',i === index))
+function toggle(index) {
+  home.hidden=index!==-1
+  main.hidden=nav.hidden=index===-1
+  Array.from(nav.children).forEach((b,i)=>b.setAttribute('aria-pressed',i-1===index))
+}
+function loadRoute() {
+  const [key,id]=location.hash.slice(1).split('/')
+  current=routes.findIndex(r=>r[4][0][0]===key)
+  if (current<0 && Object.hasOwn(entries,key)) current=relatedRoute(key)
+  search.value=''
+  document.querySelectorAll('.lookup').forEach(b=>b.setAttribute('aria-pressed',false))
+  toggle(current)
+  if (current<0) return
+  const [,,,description,rows]=routes[current]
+  hint.textContent=description
   tree.replaceChildren(...rows.map(branch))
-  show(id || (index === 0 ? 'raw' : rows[0][0]))
+  show(contains(rows,id) ? id : contains(rows,key) ? key : rows[0][0])
 }
-routes.forEach(([title],index) => {
-  const button = element('button',title)
-  button.onclick = () => openRoute(index)
-  nav.append(button)
+nav.append(button('← 任务首页',()=>go(-1)))
+routes.forEach(([short,title,desc,,rows],index)=>{
+  const tile=button('',()=>go(index))
+  const label=element('span')
+  label.append(element('b',short),element('span','↗'))
+  tile.append(label,element('strong',title),element('small',desc))
+  document.querySelector('#tasks').append(tile)
+  nav.append(button(short,()=>go(index)))
 })
-search.oninput = () => {
-  const query = search.value.trim().toLowerCase()
-  if (!query) return openRoute(route)
-  const results = Object.keys(entries).filter(id => {
-    const text = Object.values(entries[id]).join(' ').toLowerCase()
-    return query.split(/\s+/).every(term => text.includes(term))
-  })
-  function relevance(id) {
-    const item = entries[id]
-    if (item.file.toLowerCase().includes(query)) return 3
-    if (item.title.toLowerCase().includes(query)) return 2
-    if (item.question.toLowerCase().includes(query)) return 1
-    return 0
-  }
-  results.sort((a,b) => relevance(b) - relevance(a))
-  Array.from(nav.children).forEach(button => button.setAttribute('aria-pressed',false))
-  hint.textContent = '全项目匹配 ' + results.length + ' 项'
-  tree.replaceChildren(...results.map(id => branch([id,'查看'])))
-  if (results.length) show(results[0])
-  else aside.replaceChildren(element('p','试试「重心」「手腕」「同步」或文件名的一部分。'))
+function normalize(text) {
+  return text.normalize('NFKC').toLowerCase().replaceAll('　',' ').trim()
 }
-openRoute(0)
+// Prioritize the intended workflow over shared substrings in old filenames.
+const preferred = new Map([
+  ['som',['som','review','plots','compare','demo']],['3d',['tri','examples','fix','convert']],
+  ['三维',['tri','examples','fix']],['dtw',['compare']],['t3',['phase','hits','metrics']],
+  ['review.csv',['align','review']],['raw_keypoints.csv',['raw','sample']],
+  ['strokes.csv',['phase','som']],['反馈',['sheet','report']],['打球時点',['hits','phase']],
+  ['击球声',['audio','hits','track']],['重心',['motion','norm']],['成功率',['feeds','report']],['同步',['sync','qa']]
+])
+const index=Object.entries(entries).map(([id,item])=>{
+  const groups=[item.file,item.title,tags[id] || '',item.output,item.input,
+    [item.note,item.symbols,item.question,item.answer,item.followUp,item.detail,commands[id],...(examples[id]||[]).flat(),warnings[id]].join(' '),
+    ...['functions','formulas'].map(type=>references[id][type].map(row=>row.search.join(' ')).join(' '))]
+  return [id,groups.map(normalize)]
+})
+function find(query) {
+  const key=normalize(query)
+  const {mode,terms}=lookup(query)
+  const first=mode ? [] : preferred.get(key) || []
+  const priority=mode && terms.length===1 ? preferred.get(terms[0]) || [] : []
+  const hits=[]
+  for (const [id,fields] of index) {
+    if (first.includes(id)) continue
+    if (mode && !references[id][mode].length) continue
+    const hit=matchesFor(id,query)
+    const scope=mode ? fields.slice(0,3) : fields
+    const scores=terms.map(t=>scope.findIndex(field=>field.includes(t)))
+    if (scores.includes(-1) && !hit.row) continue
+    const filename=fields[0].split('/').pop()
+    const exactFile=terms.includes(filename) || terms.includes(filename.replace(/\.py$/,''))
+    const rank=exactFile ? -4 : hit.score===0 ? -3 : hit.score===1 ? -2 : hit.row && mode ? -1 :
+      scores.includes(-1) ? fields.length : scores.reduce((a,b)=>a+b,0)
+    const order=priority.indexOf(id)
+    hits.push([id,order>=0 ? order-20 : rank])
+  }
+  const result=first.concat(hits.sort((a,b)=>a[1]-b[1]).map(([id])=>id))
+  // When browsing the reference, list shared Python files only once.
+  if (!mode) return result
+  const seen=new Set()
+  return result.filter(id=>{
+    const file=entries[id].file
+    if (seen.has(file)) return false
+    seen.add(file)
+    return true
+  })
+}
+function queryMap() {
+  const {mode,terms}=lookup(search.value)
+  document.querySelectorAll('.lookup').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode))
+  if (!search.value.trim()) return loadRoute()
+  toggle(-2)
+  const hits=find(search.value)
+  const kind=mode==='formulas' ? '公式' : '函数'
+  hint.textContent=mode ? kind+'索引 · '+hits.length+' 个条目，按文件归类。继续输入关键词缩小范围。' :
+    '全项目匹配 '+hits.length+' 项 · 清空搜索回到原路线'
+  tree.replaceChildren(...hits.map(id=>{
+    const hit=matchesFor(id,search.value)
+    const count=mode && references[id][mode].length
+    const node=branch([id,mode ? count+' '+kind : routes[relatedRoute(id)][0]])
+    const name=node.querySelector('.node span')
+    if (terms.length && hit.row) name.append(element('code',hit.row.title || hit.row.name+'()'))
+    else if (mode) {
+      const labels=references[id][mode].map(r=>r.title ? r.title.split(' · ')[0] : r.short+'()')
+      name.append(element('code',labels.slice(0,3).join(' · ')+(labels.length>3 ? ' …' : '')))
+    }
+    return node
+  }))
+  if (hits.length) show(hits[0])
+  else aside.replaceChildren(element('p','换个短词试试，例如「公式 腕速」「函数 detect」「同期」或文件名。'),button('返回任务首页',()=>go(-1)))
+}
+for (const [name,term] of [['没记录员','没记录员'],['T3 和触球','触球'],['两种 review.csv','review.csv'],['两种坐标表','raw_keypoints.csv'],['3D 为什么缺点','3D 缺点'],['击球声','击球声']]) {
+  document.querySelector('#quick').append(button(name,()=>{search.value=term;queryMap();search.focus()}))
+}
+for (const [mode,term,label] of [['formulas','公式','公式速查 · '+topicCount],['functions','函数','函数索引 · '+functionCount]]) {
+  const b=button(label,()=>{
+    search.value=b.getAttribute('aria-pressed')==='true' ? '' : term+' '
+    queryMap()
+    search.focus()
+  })
+  b.className='lookup'
+  b.dataset.mode=mode
+  document.querySelector('#quick').append(b)
+}
+search.oninput=queryMap
+search.onkeydown=e=>{
+  if (e.isComposing) return
+  if (e.key==='Enter' && search.value.trim()) {
+    const first=find(search.value)[0]
+    if (!first) return
+    if (matchesFor(first,search.value).mode) {
+      show(first,true)
+      aside.querySelector('.tabs [aria-pressed=true]').focus({preventScroll:true})
+    } else go(relatedRoute(first),first)
+  }
+}
+window.addEventListener('hashchange',()=>{
+  loadRoute()
+  if (mobile.matches && location.hash.includes('/') && location.hash.split('/')[1]!==location.hash.slice(1).split('/')[0]) aside.scrollIntoView({block:'start'})
+  else window.scrollTo(0,0)
+})
+loadRoute()
 </script>
 </html>
