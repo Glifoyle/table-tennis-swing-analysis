@@ -64,14 +64,10 @@ share_*/
 *.pptx
 *.xlsx
 *.original
-# 幻灯片图片：由 make_figures*.py 生成或含被试画面，只提交生成脚本
-presentation_assets/*.png
-presentation_assets/stickers/
+# 幻灯片素材和生成脚本全部只留本地
+/presentation_assets/
 
 # 含学校信息的材料，只留本地
-presentation_assets/build_deck_30.js
-presentation_assets/build_deck_60.js
-presentation_assets/handout/
 tools/recruit/
 /tools/qa/make_session_forms.py
 
