@@ -92,6 +92,7 @@ aside .tabs button{padding:6px 8px}
 @media(min-width:761px){aside{max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:auto}}
 </style>
 <header><div><small>乒乓球动作分析　/　项目检索地图</small><h1>从一段视频到一次挥拍</h1></div>
+<a href="?lang=ja" hreflang="ja" lang="ja">日本語版</a>
 <input type="search" aria-label="搜索项目" placeholder="搜任务、公式、函数名或日语，如 T3、detect"></header>
 <div id="quick" class="row"><small>常见问题</small></div>
 <div id="home"><div id="tasks" role="group" aria-label="按任务选择路线"></div></div>
@@ -164,10 +165,13 @@ add('qaTest','测试棋盘格全程扫描', 'tools/qa/test_check_shot.py','合�
 add('hitTest','测试击球检测和时间对齐',ana+'test_hit_events.py','合成轨迹、声音与视频','转折、距离、音频起点、偏移估计、帧号与人工复核流程测试','检查程序逻辑。真实视频上的漏检、误检仍需人工标注评估。','ContactTests · AudioTests')
 add('somTest','测试挥拍筛选和 SOM 训练',ana+'test_stroke_som.py','测试特征和复核记录','候选识别、质量筛选、距离计算和训练测试','修改特征或复核规则时用。通过测试不等于分组有统计学意义。','StrokeSomTests')
 
+add('guideJa','日语版项目指南','README_ja.md','视频与项目环境','日文安装、使用和分析说明','从日文 README 开始，按目的查找命令、输出和研究限制。')
+
 // Spoken explanations use the current implementation and its limits.
 function japanese(id, question, answer, followUp, detail) {
   Object.assign(entries[id], {question, answer, followUp, detail})
 }
+japanese('guideJa','日本語の使い方ガイドはどこですか？','README_ja.md では、動画の比較、姿勢推定、インパクトの確認を順に試せます。','何を準備すればよいですか？','「目的別の使い方」で、分析ごとに必要なデータと得られる出力を確認できます。')
 japanese('raw','このプログラムで何ができますか？',
   '卓球の動画から、選手の肩や肘、手首などの位置をフレームごとに記録します。そのデータを使って、一回のスイングをいくつかの局面に分けたり、スイング同士を比較したりできます。',
   '選手が映っていないフレームはどうしますか？','そのフレームも一行残して、座標は空欄にします。こうすると、後から動画のフレーム番号と照らし合わせられます。')
@@ -275,7 +279,7 @@ const routes = [
   ['找结果','以前的数据放在哪？','12/14 补录、12/11 SOM、12/7–8 三维','按分析用途找目录。日期是本机已有样例，换电脑后需要对应的本地数据。',[
     ['out','目录索引'],['feeds','12/14'],['config','12/11'],['plots','12/11'],['examples','12/7–8'],['hits','触球样例'],['slides','汇报材料']]],
   ['辅助与测试','查工具、测试和旧代码','抽帧、板型、招募、演示与副本','这些工具独立使用。test_mediapipe 开头的是演示，tools 下的 test_ 文件是自动测试。',[
-    ['frame','抽帧'],['chess','普通棋盘'],['char','编码板',['check','检测']],['summary','旧格式'],
+    ['guideJa','日本語 README'],['frame','抽帧'],['chess','普通棋盘'],['char','编码板',['check','检测']],['summary','旧格式'],
     ['qaTest','自动测试'],['hitTest','自动测试'],['somTest','自动测试'],
     ['hands','演示'],['traj','演示'],['test','演示'],['share','历史副本'],['slides','汇报'],['flyer','招募']]]
 ]
@@ -308,6 +312,7 @@ const examples = {
   config:[['抽样缓存','feedback_20261211/pose_final/']]
 }
 const tags = {
+  guideJa:'日语版 日文 日本語版 ガイド README セットアップ 使い方',
   feeds:'12/14 20261214 1214 12月14日 对角 发球机 没记录员 没有记录员 补录 逐球标注 成功率 进球 上台 失误 落点 1833 2365 1834 2366 ラベリング',
   forms:'问卷 记录员 记录纸 記録係 成功率 发球机 面板 档位',qa:'现场检查 并行 棋盘格 全程扫描 QA 画面闪烁 双机',
   audio:'打球音 声峰 音画偏移 音频 击球声 碰撞声 视听 音画同步 音画复核 2257 audio_delay_ms audio_residual_ms audio_peak_s',
@@ -1520,10 +1525,72 @@ search.onkeydown=e=>{
   }
 }
 window.addEventListener('hashchange',()=>{
+  if (document.documentElement.lang==='ja') return
   loadRoute()
   if (mobile.matches && location.hash.includes('/') && location.hash.split('/')[1]!==location.hash.slice(1).split('/')[0]) aside.scrollIntoView({block:'start'})
   else window.scrollTo(0,0)
 })
-loadRoute()
+if (new URLSearchParams(location.search).get('lang')==='ja') {
+  japaneseMap()
+} else {
+  loadRoute()
+}
+
+function japaneseMap() {
+  document.documentElement.lang='ja'
+  document.title='卓球スイング分析 · プロジェクト検索'
+  document.querySelector('header small').textContent='卓球スイング分析'
+  document.querySelector('h1').textContent='プロジェクト検索'
+  const switcher=document.querySelector('header a')
+  switcher.textContent='中文版'
+  switcher.href=location.pathname
+  switcher.lang=switcher.hreflang='zh-CN'
+  search.placeholder='例：インパクト、打球音、関数名'
+  search.setAttribute('aria-label','プロジェクトを検索')
+  const quick=document.querySelector('#quick')
+  const category=document.createElement('select')
+  category.setAttribute('aria-label','目的で絞り込む')
+  const names=['撮影の準備','座標の抽出','スイングの局面と比較','インパクトと打球結果','選手へのフィードバック','スイング単位の SOM','2 台のカメラでの 3D 復元','分析結果','補助ツールとテスト']
+  category.add(new Option('すべての目的',''))
+  names.forEach((name,i)=>category.add(new Option(name,String(i))))
+  quick.replaceChildren(category,fileLink('README_ja.md','日本語の使い方ガイド'))
+  home.hidden=nav.hidden=true
+  main.hidden=false
+  document.querySelector('footer').textContent='2026-12-15 時点のプロジェクト構成'
+  function selectItem(id,scroll=false) {
+    const item=entries[id]
+    tree.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))
+    aside.replaceChildren(element('h2',item.question),element('p',item.answer),
+      element('h3',item.followUp),element('p',item.detail))
+    aside.append(id==='raw' ? element('code',item.file) : fileLink(item.file))
+    if (scroll && mobile.matches) aside.scrollIntoView({block:'start'})
+  }
+  function render() {
+    const q=search.value.trim()
+    const ids=q ? find(q) : ['guideJa',...Object.keys(entries).filter(id=>id!=='guideJa')]
+    const hits=category.value==='' ? ids : ids.filter(id=>contains(routes[Number(category.value)][4],id))
+    hint.textContent=hits.length+' 件'
+    tree.replaceChildren(...hits.map(id=>{
+      const row=element('li')
+      const entry=entries[id]
+      const b=button('',()=>selectItem(id,true))
+      b.className='node'
+      b.dataset.id=id
+      const label=element('span')
+      label.append(element('b',entry.question),element('code',entry.file))
+      b.append(label)
+      row.append(b)
+      return row
+    }))
+    if (hits.length) selectItem(hits[0])
+    else aside.replaceChildren(element('p','別のキーワードや目的を選んでください。'))
+  }
+  category.onchange=search.oninput=render
+  search.onkeydown=e=>{
+    if (!e.isComposing && e.key==='Enter') tree.querySelector('button')?.click()
+  }
+  render()
+}
+
 </script>
 </html>
